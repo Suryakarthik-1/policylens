@@ -27,6 +27,7 @@ async def ask(
         session=session,
         llm=request.app.state.llm,
         embedder=request.app.state.embedder,
+        reranker=request.app.state.reranker,
         settings=settings,
         user_id=user,
         question=body.question,

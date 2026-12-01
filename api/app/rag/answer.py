@@ -11,9 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import Settings
 from app.providers.embeddings import Embedder
 from app.providers.llm import LLM
+from app.providers.rerank import Reranker
 from app.rag import prompts
 from app.rag.citations import locate_page, quote_in_text
-from app.rag.retrieve import Retrieved, vector_search
+from app.rag.retrieve import Retrieved
+from app.rag.search import best_vector_score, retrieve
 
 log = logging.getLogger(__name__)
 
@@ -122,14 +124,24 @@ async def answer_question(
     embedder: Embedder,
     settings: Settings,
     user_id: str,
+    reranker: Reranker | None = None,
+    mode: str | None = None,
     question: str,
     history: list[tuple[str, str]] | None = None,
     document_ids: list[uuid.UUID] | None = None,
 ) -> AnswerResult:
     """Answer from the user's documents with citations, or refuse."""
     standalone = await rewrite_question(llm, question, history or [])
-    [qvec] = await embedder.embed([standalone], is_query=True)
-    chunks = await vector_search(session, user_id, qvec, settings.top_k, document_ids)
+    chunks = await retrieve(
+        session=session,
+        embedder=embedder,
+        reranker=reranker,
+        settings=settings,
+        user_id=user_id,
+        query=standalone,
+        document_ids=document_ids,
+        mode=mode,
+    )
 
     def refuse(reason: str, **kw: object) -> AnswerResult:
         return AnswerResult(
@@ -146,7 +158,7 @@ async def answer_question(
 
     if not chunks:
         return refuse("no_documents")
-    if chunks[0].score < settings.min_retrieval_score:
+    if best_vector_score(chunks) < settings.min_retrieval_score:
         return refuse("low_retrieval_score")
 
     raw, tin, tout = await generate_answer(llm, standalone, chunks)

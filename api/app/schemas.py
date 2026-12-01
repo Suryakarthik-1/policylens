@@ -69,6 +69,10 @@ class SourceOut(BaseModel):
     page_end: int
     section: str | None
     score: float
+    vector_score: float | None
+    text_score: float | None
+    rrf_score: float | None
+    rerank_score: float | None
     text: str
 
 

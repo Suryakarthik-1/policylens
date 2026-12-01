@@ -20,6 +20,7 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://policylens:policylens@localhost:5432/policylens
       EMBEDDING_PROVIDER: fake
       LLM_PROVIDER: fake
+      RERANKER: fake
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

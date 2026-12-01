@@ -17,7 +17,9 @@ DOC = uuid.uuid4()
 
 
 def chunk(text: str, score: float = 0.9, pages: tuple[int, int] = (2, 2)) -> Retrieved:
-    return Retrieved(uuid.uuid4(), DOC, "p.pdf", "/nope.pdf", text, *pages, "S", score)
+    return Retrieved(
+        uuid.uuid4(), DOC, "p.pdf", "/nope.pdf", text, *pages, "S", score, vector_score=score
+    )
 
 
 GOOD = (
@@ -69,7 +71,7 @@ async def _run(monkeypatch: pytest.MonkeyPatch, chunks: list[Retrieved], llm: Fa
     async def fake_search(*a: Any, **k: Any) -> list[Retrieved]:
         return chunks
 
-    monkeypatch.setattr(answer_mod, "vector_search", fake_search)
+    monkeypatch.setattr(answer_mod, "retrieve", fake_search)
     return await answer_question(
         session=None,  # type: ignore[arg-type]
         llm=llm,

@@ -35,6 +35,16 @@ class Settings(BaseSettings):
     # Tried in order when the primary model is overloaded (503/429).
     llm_fallback_models: list[str] = ["gemini-3.5-flash", "gemini-3.1-flash-lite"]
     top_k: int = 6
+    # vector | hybrid | hybrid_rerank  (ablations in eval/)
+    retrieval_mode: str = "hybrid_rerank"
+    candidate_k: int = 30  # per retriever, before fusion
+    rerank_pool: int = 20  # fused candidates sent to the re-ranker
+    rrf_k: int = 60
+    # cross_encoder | cohere | none
+    reranker: str = "cross_encoder"
+    reranker_model: str = "BAAI/bge-reranker-base"
+    cohere_api_key: str = ""
+    cohere_rerank_model: str = "rerank-v3.5"
     # Below this cosine similarity on the best chunk we refuse without calling the LLM.
     min_retrieval_score: float = 0.45
 

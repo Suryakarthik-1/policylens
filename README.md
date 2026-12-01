@@ -2,7 +2,7 @@
 
 Ask plain-English questions about insurance policy PDFs and get answers grounded **only** in your documents, with page-level citations, and a refusal when the answer isn't there.
 
-> 🚧 Work in progress. Done: scaffold, CI, ingestion (M2), `/ask` with citations + refusal (M3).
+> 🚧 Work in progress. Done: scaffold, CI, ingestion (M2), `/ask` with citations + refusal (M3), hybrid retrieval + re-ranking (M4).
 
 ## Local setup
 
@@ -29,13 +29,20 @@ Poll `GET /documents/{id}` for `status` / `progress`.
 ## Question answering (`POST /ask`)
 
 1. **Rewrite** follow-ups ("what about for accidents?") into a standalone question using chat history.
-2. **Retrieve** top-k (6) chunks by pgvector cosine similarity, scoped to the user's selected documents.
-3. **Refuse early** if the best score is below `MIN_RETRIEVAL_SCORE`, so no LLM call is spent on an unanswerable question.
+2. **Retrieve** (scoped to the user's selected documents), `RETRIEVAL_MODE`:
+   - `vector`: pgvector cosine top-k.
+   - `hybrid`: top-30 by cosine **+** top-30 by Postgres full-text (`ts_rank_cd`, query terms OR-ed, English stemming), merged with **Reciprocal Rank Fusion** (`1/(60+rank)`), which needs no score calibration between the two.
+   - `hybrid_rerank` (default): the top-20 fused candidates are re-scored by a **cross-encoder** (`BAAI/bge-reranker-base`, local) or **Cohere Rerank** (`RERANKER=cohere`), then top-6 kept.
+3. **Refuse early** if the best cosine similarity among the kept chunks is below `MIN_RETRIEVAL_SCORE`, so no LLM call is spent on an unanswerable question.
 4. **Generate** with Gemini at temperature 0 in JSON mode, validated by Pydantic (`answer`, `citations[{source, quote}]`, `confidence`, `answerable`); one retry with the validation error if it fails.
 5. **Verify citations**: each quote must appear (exactly or ≥ 90% fuzzy) in the cited chunk, otherwise it's dropped; the page is resolved inside the chunk's page range by searching the PDF.
 6. **Refuse** with "I couldn't find this in your documents." if the model says unanswerable or no citation survives.
 
 Document text is fenced in `<sources>` tags, escaped so a document can't close the fence, and the system prompt treats it as data, never instructions.
+
+### Re-ranker on free-tier hosting
+
+The local cross-encoder needs PyTorch (~1 GB image, ~1 GB RAM), more than most free tiers allow. It's an optional extra (`pip install -e ".[rerank]"`). Without it the API logs a warning and serves `hybrid`. In production either set `RERANKER=cohere` with a `COHERE_API_KEY` (no local model) or `RERANKER=none`. The eval ablations quantify what each choice costs.
 
 ## Repo layout
 

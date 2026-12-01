@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.db import SessionLocal
 from app.providers.embeddings import get_embedder
 from app.providers.llm import LLMUnavailableError, get_llm
+from app.providers.rerank import get_reranker
 
 settings = get_settings()
 
@@ -22,6 +23,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.sessionmaker = SessionLocal
     app.state.embedder = get_embedder(settings)
     app.state.llm = get_llm(settings)
+    app.state.reranker = get_reranker(settings)
     yield
 
 
