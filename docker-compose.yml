@@ -1,0 +1,24 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: policylens
+      POSTGRES_PASSWORD: policylens
+      POSTGRES_DB: policylens
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U policylens"]
+      interval: 5s
+      retries: 10
+  api:
+    build: { context: ., dockerfile: infra/Dockerfile.api }
+    environment:
+      DATABASE_URL: postgresql+asyncpg://policylens:policylens@db:5432/policylens
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:
