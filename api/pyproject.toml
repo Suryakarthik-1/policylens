@@ -12,9 +12,16 @@ dependencies = [
   "asyncpg>=0.29",
   "alembic>=1.13",
   "pgvector>=0.3",
+  "pymupdf>=1.24",
+  "langchain-text-splitters>=0.2",
+  "google-genai>=1.0",
+  "tenacity>=8.3",
+  "python-multipart>=0.0.9",
 ]
 
+
 [project.optional-dependencies]
+ocr = ["pytesseract>=0.3", "pillow>=10"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "httpx>=0.27", "ruff>=0.5", "mypy>=1.10"]
 
 [build-system]
@@ -30,11 +37,23 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N"]
+ignore = ["E501"]  # line length is enforced by ruff format
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/**" = ["UP", "I"]
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["fitz", "pymupdf", "pgvector.*", "pytesseract", "PIL.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["app.ingest.parse"]
+disallow_untyped_calls = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

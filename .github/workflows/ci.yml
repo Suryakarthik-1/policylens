@@ -6,6 +6,19 @@ jobs:
   api:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: api } }
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: policylens
+          POSTGRES_PASSWORD: policylens
+          POSTGRES_DB: policylens
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U policylens" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://policylens:policylens@localhost:5432/policylens
+      EMBEDDING_PROVIDER: fake
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,4 +27,5 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy app
+      - run: alembic upgrade head
       - run: pytest -q

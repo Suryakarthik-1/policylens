@@ -17,6 +17,8 @@ services:
     build: { context: ., dockerfile: infra/Dockerfile.api }
     environment:
       DATABASE_URL: postgresql+asyncpg://policylens:policylens@db:5432/policylens
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fake}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports: ["8000:8000"]
     depends_on:
       db: { condition: service_healthy }
