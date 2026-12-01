@@ -27,8 +27,13 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
 
     # Generation
-    llm_provider: str = "gemini"  # gemini | fake
-    llm_model: str = "gemini-2.5-flash"
+    llm_provider: str = "gemini"  # gemini | openai | fake
+    # OpenAI-compatible endpoint (OpenAI, DeepSeek, Groq, local vLLM/Ollama...)
+    openai_api_key: str = ""
+    openai_base_url: str | None = None
+    llm_model: str = "gemini-3.8-flash"
+    # Tried in order when the primary model is overloaded (503/429).
+    llm_fallback_models: list[str] = ["gemini-3.5-flash", "gemini-3.1-flash-lite"]
     top_k: int = 6
     # Below this cosine similarity on the best chunk we refuse without calling the LLM.
     min_retrieval_score: float = 0.45

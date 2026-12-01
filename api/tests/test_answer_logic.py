@@ -124,3 +124,30 @@ async def test_follow_up_is_rewritten_using_history(monkeypatch: pytest.MonkeyPa
     )
     assert r.standalone_question == "Is cosmetic surgery covered for accidents?"
     assert "Latest question" in llm.calls[0][1]
+
+
+async def test_gemini_falls_back_on_overload(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.providers.llm import GeminiLLM, LLMResult, LLMUnavailableError
+
+    class OverloadedError(Exception):
+        code = 503
+
+    llm = GeminiLLM("k", "primary", ["backup"])
+    tried: list[str] = []
+
+    async def one(model: str, *a: Any) -> LLMResult:
+        tried.append(model)
+        if model == "primary":
+            raise OverloadedError()
+        return LLMResult("ok")
+
+    monkeypatch.setattr(llm, "_complete_one", one)
+    assert (await llm.complete("s", "p")).text == "ok"
+    assert tried == ["primary", "backup"] and llm.last_model_used == "backup"
+
+    async def all_down(model: str, *a: Any) -> LLMResult:
+        raise OverloadedError()
+
+    monkeypatch.setattr(llm, "_complete_one", all_down)
+    with pytest.raises(LLMUnavailableError):
+        await llm.complete("s", "p")

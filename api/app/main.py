@@ -3,14 +3,15 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from app.api.ask import router as ask_router
 from app.api.documents import router as documents_router
 from app.config import get_settings
 from app.db import SessionLocal
 from app.providers.embeddings import get_embedder
-from app.providers.llm import get_llm
+from app.providers.llm import LLMUnavailableError, get_llm
 
 settings = get_settings()
 
@@ -27,6 +28,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 app.include_router(documents_router)
 app.include_router(ask_router)
+
+
+@app.exception_handler(LLMUnavailableError)
+async def llm_unavailable(_: Request, exc: LLMUnavailableError) -> JSONResponse:
+    """Upstream model overloaded: tell the client to retry instead of a bare 500."""
+    return JSONResponse(
+        {"detail": "The AI model is busy right now. Please try again in a moment."},
+        status_code=503,
+        headers={"Retry-After": "10"},
+    )
 
 
 @app.get("/healthz", tags=["ops"])

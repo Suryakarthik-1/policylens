@@ -4,9 +4,10 @@ import hashlib
 import math
 from typing import Protocol
 
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from app.config import Settings
+from app.providers.llm import is_transient
 
 
 class Embedder(Protocol):
@@ -35,7 +36,12 @@ class GeminiEmbedder:
         self.model = model
         self.dim = dim
 
-    @retry(wait=wait_exponential(min=1, max=30), stop=stop_after_attempt(5), reraise=True)
+    @retry(
+        wait=wait_exponential(min=1, max=30),
+        stop=stop_after_attempt(5),
+        retry=retry_if_exception(is_transient),
+        reraise=True,
+    )
     async def embed(self, texts: list[str], *, is_query: bool = False) -> list[list[float]]:
         from google.genai import types
 
