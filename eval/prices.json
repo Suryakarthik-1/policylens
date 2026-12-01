@@ -1,0 +1,5 @@
+{
+  "_note": "USD per 1M tokens. DeepSeek: official PEAK rates (upper bound) from api-docs.deepseek.com/quick_start/pricing, checked 2026-12-01. Gemini query-embedding cost is not included (one short query per question).",
+  "deepseek-flash": {"input": 0.30, "output": 1.20},
+  "fake": {"input": 0.0, "output": 0.0}
+}

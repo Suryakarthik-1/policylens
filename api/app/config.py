@@ -5,11 +5,14 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_API_DIR = Path(__file__).resolve().parents[1]
+
 
 class Settings(BaseSettings):
     """Runtime configuration. Every value can be overridden via env var."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # api/.env is found regardless of the working directory (API, tests, eval).
+    model_config = SettingsConfigDict(env_file=(_API_DIR / ".env", ".env"), extra="ignore")
 
     app_name: str = "PolicyLens"
     environment: str = "dev"
@@ -24,6 +27,10 @@ class Settings(BaseSettings):
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
     embedding_batch_size: int = 64
+    # Texts per minute sent to the embedding API (Gemini free tier: 100).
+    embedding_rpm: int = 90
+    # Estimated tokens per minute (Gemini free tier: 30,000).
+    embedding_tpm: int = 25000
     gemini_api_key: str = ""
 
     # Generation

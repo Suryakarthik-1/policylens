@@ -31,3 +31,47 @@ jobs:
       - run: mypy app
       - run: alembic upgrade head
       - run: pytest -q
+
+  eval-smoke:
+    # 10-question subset against real APIs; fails the build below the quality gate.
+    needs: api
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYS: ${{ secrets.GEMINI_API_KEY != '' && secrets.OPENAI_API_KEY != '' }}
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: policylens
+          POSTGRES_PASSWORD: policylens
+          POSTGRES_DB: policylens
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U policylens" --health-interval 5s --health-retries 10
+    steps:
+      - if: env.HAS_KEYS != 'true'
+        run: echo "::notice::eval-smoke skipped (GEMINI_API_KEY / OPENAI_API_KEY secrets not set)"
+      - if: env.HAS_KEYS == 'true'
+        uses: actions/checkout@v4
+      - if: env.HAS_KEYS == 'true'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - if: env.HAS_KEYS == 'true'
+        name: Run eval gate
+        env:
+          DATABASE_URL: postgresql+asyncpg://policylens:policylens@localhost:5432/policylens
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LLM_PROVIDER: openai
+          LLM_MODEL: deepseek-flash
+          OPENAI_BASE_URL: https://api.deepseek.com
+          RERANKER: none
+        run: |
+          pip install -e "api[dev]"
+          (cd api && alembic upgrade head)
+          eval/download.sh
+          python -m eval.run --mode hybrid --ci --min-hit 0.8 --min-faith 0.85 \
+            --ids q01 q04 q08 q10 q13 q28 q35 q41 q43 q47 --out eval/results/ci.json
+      - if: env.HAS_KEYS == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with: { name: eval-ci, path: eval/results/ci.json, if-no-files-found: ignore }

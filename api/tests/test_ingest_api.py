@@ -41,9 +41,16 @@ async def test_upload_ingests_and_dedupes(policy_pdf: bytes, tmp_storage: Path) 
                 n = await s.scalar(
                     select(func.count()).where(Chunk.document_id == res["document"]["id"])
                 )
-                pages = (await s.execute(select(Chunk.page_start, Chunk.section))).all()
-            assert n and n >= 3
-            assert {p for p, _ in pages} >= {1, 2, 3}
+                spans = (
+                    await s.execute(
+                        select(Chunk.page_start, Chunk.page_end).where(
+                            Chunk.document_id == res["document"]["id"]
+                        )
+                    )
+                ).all()
+            assert n and n >= 1
+            covered = {p for a, b in spans for p in range(a, b + 1)}
+            assert covered == {1, 2, 3}
 
             again = await client.post("/documents", files=files, headers=HEADERS)
             assert again.json()[0]["duplicate"] is True

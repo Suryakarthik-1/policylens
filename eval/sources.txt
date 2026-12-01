@@ -1,0 +1,5 @@
+# filename  url  (public insurer-hosted policy wordings; copyright belongs to the insurers)
+digit_arogya_sanjeevani.pdf https://www.godigit.com/content/dam/godigit/directportal/en/downloads/health/policy-wordings-arogya-sanjeevani-policy-go-digit.pdf
+iffco_arogya_sanjeevani.pdf https://www.iffcotokio.co.in/content/dam/iffcotokio/iffco-pdf/policy-wordings-arogya-sanjeevani-policy.pdf
+bajaj_saral_jeevan_bima.pdf https://www.bajajlifeinsurance.com/content/dam/balic-web/pdf/term-insurance/saral-jeevan-bima-policy-doc.pdf
+absli_saral_jeevan_bima.pdf https://lifeinsurance.adityabirlacapital.com/uploads/ABSLI_Saral_Jeevan_Bima_Tn_C_for_website_d472949618.pdf

@@ -1,7 +1,10 @@
 """Embedding providers behind one small interface."""
 
+import asyncio
 import hashlib
 import math
+import time
+from collections import deque
 from typing import Protocol
 
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
@@ -26,23 +29,83 @@ def _normalise(v: list[float]) -> list[float]:
     return [x / n for x in v]
 
 
-class GeminiEmbedder:
-    """Google Gemini embeddings (gemini-embedding-001, truncated to `dim`)."""
+def estimate_tokens(text: str) -> int:
+    """Conservative token estimate (~3.5 chars/token) for client-side quota pacing."""
+    return max(1, int(len(text) / 3.5) + 1)
 
-    def __init__(self, api_key: str, model: str, dim: int) -> None:
+
+class RateLimiter:
+    """Sliding-window limiter: at most `per_minute` units in any 60 s window."""
+
+    def __init__(self, per_minute: int) -> None:
+        self.per_minute = per_minute
+        self._sent: deque[tuple[float, int]] = deque()
+        self._lock = asyncio.Lock()
+
+    async def acquire(self, units: int) -> None:
+        units = min(units, self.per_minute)
+        async with self._lock:
+            while True:
+                now = time.monotonic()
+                while self._sent and now - self._sent[0][0] >= 60:
+                    self._sent.popleft()
+                used = sum(n for _, n in self._sent)
+                if used + units <= self.per_minute:
+                    self._sent.append((now, units))
+                    return
+                await asyncio.sleep(60 - (now - self._sent[0][0]) + 0.1)
+
+
+class GeminiEmbedder:
+    """Google Gemini embeddings (gemini-embedding-001, truncated to `dim`).
+
+    The free tier counts every text in a batch as one request (100/min), so batches are
+    split and paced by a client-side limiter instead of tripping 429s.
+    """
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        dim: int,
+        per_minute: int = 90,
+        tokens_per_minute: int = 25000,
+    ) -> None:
         from google import genai
 
         self._client = genai.Client(api_key=api_key)
         self.model = model
         self.dim = dim
+        self._requests = RateLimiter(per_minute)
+        self._tokens = RateLimiter(tokens_per_minute)
+
+    async def embed(self, texts: list[str], *, is_query: bool = False) -> list[list[float]]:
+        """Send batches that fit both the per-minute text and token budgets."""
+        out: list[list[float]] = []
+        batch: list[str] = []
+        batch_tokens = 0
+        for t in [*texts, None]:
+            cost = 0 if t is None else estimate_tokens(t)
+            full = len(batch) >= self._requests.per_minute or (
+                batch_tokens + cost > self._tokens.per_minute
+            )
+            if batch and (t is None or full):
+                await self._requests.acquire(len(batch))
+                await self._tokens.acquire(batch_tokens)
+                out.extend(await self._embed(batch, is_query))
+                batch, batch_tokens = [], 0
+            if t is not None:
+                batch.append(t)
+                batch_tokens += cost
+        return out
 
     @retry(
-        wait=wait_exponential(min=1, max=30),
-        stop=stop_after_attempt(5),
+        wait=wait_exponential(min=2, max=65),  # free-tier quota windows are ~60 s
+        stop=stop_after_attempt(8),
         retry=retry_if_exception(is_transient),
         reraise=True,
     )
-    async def embed(self, texts: list[str], *, is_query: bool = False) -> list[list[float]]:
+    async def _embed(self, texts: list[str], is_query: bool) -> list[list[float]]:
         from google.genai import types
 
         resp = await self._client.aio.models.embed_content(
@@ -81,7 +144,11 @@ def get_embedder(settings: Settings) -> Embedder:
         if not settings.gemini_api_key:
             raise RuntimeError("GEMINI_API_KEY is required when EMBEDDING_PROVIDER=gemini")
         return GeminiEmbedder(
-            settings.gemini_api_key, settings.embedding_model, settings.embedding_dim
+            settings.gemini_api_key,
+            settings.embedding_model,
+            settings.embedding_dim,
+            settings.embedding_rpm,
+            settings.embedding_tpm,
         )
     if settings.embedding_provider == "fake":
         return FakeEmbedder(settings.embedding_dim)

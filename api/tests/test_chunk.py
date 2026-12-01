@@ -8,16 +8,36 @@ def test_is_heading() -> None:
     assert is_heading("GENERAL CONDITIONS")
     assert not is_heading("The insurer shall pay the claim.")
     assert not is_heading("")
+    # form labels / short Title-case lines are not headings
+    for label in ("Name", "Gender", "Years", "Date of Birth", "Bajaj Life"):
+        assert not is_heading(label), label
+    assert is_heading("PART A")
+    assert is_heading("FORWARDING LETTER")
+
+
+def test_small_sections_are_packed_together() -> None:
+    pages = [
+        Page(1, "".join(f"SECTION {i} TERMS\nShort clause number {i} here.\n" for i in range(30)))
+    ]
+    chunks = chunk_pages(pages, chunk_tokens=200, overlap_tokens=20)
+    assert 1 < len(chunks) < 10  # packed, not one chunk per tiny section
+    assert all(len(c.text) <= 800 for c in chunks)
+    assert chunks[0].section == "SECTION 0 TERMS"
+
+
+def test_large_sections_are_not_merged() -> None:
+    body = "The insurer pays reasonable and customary charges for treatment. " * 20
+    pages = [Page(1, f"SECTION 1 COVER\n{body}"), Page(2, f"SECTION 2 EXCLUSIONS\n{body}")]
+    chunks = chunk_pages(pages, chunk_tokens=400, overlap_tokens=40)
+    assert [c.section for c in chunks] == ["SECTION 1 COVER", "SECTION 2 EXCLUSIONS"]
+    assert [(c.page_start, c.page_end) for c in chunks] == [(1, 1), (2, 2)]
 
 
 def test_chunks_split_on_sections_with_metadata() -> None:
-    pages = [
-        Page(
-            1, "SECTION 1 DEFINITIONS\nAccident means a sudden unforeseen event caused externally."
-        ),
-        Page(2, "SECTION 2 EXCLUSIONS\nCosmetic surgery is not covered under this policy at all."),
-    ]
-    chunks = chunk_pages(pages)
+    a = "Accident means a sudden unforeseen event caused externally. " * 12
+    b = "Cosmetic surgery is not covered under this policy at all. " * 12
+    pages = [Page(1, f"SECTION 1 DEFINITIONS\n{a}"), Page(2, f"SECTION 2 EXCLUSIONS\n{b}")]
+    chunks = chunk_pages(pages, chunk_tokens=200, overlap_tokens=20)
     assert [c.section for c in chunks] == ["SECTION 1 DEFINITIONS", "SECTION 2 EXCLUSIONS"]
     assert [(c.page_start, c.page_end) for c in chunks] == [(1, 1), (2, 2)]
     assert [c.index for c in chunks] == [0, 1]
