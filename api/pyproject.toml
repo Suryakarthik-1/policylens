@@ -52,7 +52,7 @@ module = ["fitz", "pymupdf", "pgvector.*", "pytesseract", "PIL.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["app.ingest.parse"]
+module = ["app.ingest.parse", "app.rag.citations"]
 disallow_untyped_calls = false
 
 [tool.pytest.ini_options]

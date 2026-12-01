@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     embedding_batch_size: int = 64
     gemini_api_key: str = ""
 
+    # Generation
+    llm_provider: str = "gemini"  # gemini | fake
+    llm_model: str = "gemini-2.5-flash"
+    top_k: int = 6
+    # Below this cosine similarity on the best chunk we refuse without calling the LLM.
+    min_retrieval_score: float = 0.45
+
     # Chunking (approximate tokens; 1 token ~= 4 chars)
     chunk_tokens: int = 800
     chunk_overlap_tokens: int = 120
