@@ -10,3 +10,4 @@ node_modules/
 .next/
 data/
 eval/data/
+eval/results/log_*.txt

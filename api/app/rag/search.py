@@ -6,6 +6,7 @@ from dataclasses import replace
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
+from app.ingest.embed import embed_with_cache
 from app.providers.embeddings import Embedder
 from app.providers.rerank import Reranker
 from app.rag.retrieve import Retrieved, rrf_fuse, text_search, vector_search
@@ -26,7 +27,8 @@ async def retrieve(
     mode = mode or settings.retrieval_mode
     if mode not in ("vector", "hybrid", "hybrid_rerank"):
         raise ValueError(f"Unknown retrieval mode: {mode}")
-    [qvec] = await embedder.embed([query], is_query=True)
+    [qvec] = await embed_with_cache(session, embedder, [query], is_query=True)
+    await session.commit()
     k = settings.top_k
 
     if mode == "vector":

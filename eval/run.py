@@ -189,7 +189,12 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                 quote_in_text(c["quote"], page_text(c["filename"], c["page"]))
                 for c in rec["citations"]
             ]
-            rec["_sources"] = [c.text for c in chunks]
+            # The judge sees the full chunks the answer cited (all retrieved if none cited).
+            cited = sorted({c["n"] for c in rec["citations"]})
+            pool = [chunks[n - 1] for n in cited] if cited else chunks
+            rec["judge_sources"] = [
+                (names.get(str(c.document_id), c.filename), c.text) for c in pool
+            ]
         records.append(rec)
         status = "" if args.retrieval_only else (" ANS" if rec["answerable"] else " REF")
         print(
@@ -206,8 +211,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
             async with sem:
                 if g["type"] != "unanswerable" and rec["answerable"]:
                     c = await judge_correctness(llm, g["question"], g["answer"], rec["answer"])
-                    quotes = [c2["quote"] for c2 in rec["citations"]]
-                    f = await judge_faithfulness(llm, rec["answer"], quotes or rec["_sources"])
+                    f = await judge_faithfulness(llm, rec["answer"], rec["judge_sources"])
                     rec.update(
                         correctness=c.score,
                         correctness_reason=c.reason,
@@ -282,8 +286,6 @@ def summarise(
             "usd_total": cost,
             "usd_per_query": cost / len(records) if cost is not None else None,
         }
-    for r in records:
-        r.pop("_sources", None)
     summary["records"] = records
     return summary
 

@@ -14,6 +14,7 @@ async def test_fake_embedder_is_deterministic_and_normalised() -> None:
 def test_cache_key_depends_on_model_and_text() -> None:
     assert cache_key("m1", "x") != cache_key("m2", "x")
     assert cache_key("m1", "x") == cache_key("m1", "x")
+    assert cache_key("m1", "x", is_query=True) != cache_key("m1", "x")
 
 
 def test_only_transient_errors_are_retried() -> None:

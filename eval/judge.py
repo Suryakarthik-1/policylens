@@ -14,9 +14,10 @@ detail is fine.
 - 0.0: wrong, contradicts the reference, or refuses when the reference has an answer.
 Ignore citation markers like [1]. Reply JSON: {"score": 0|0.5|1, "reason": "..."}"""
 
-FAITHFULNESS_SYSTEM = """You check whether an AI answer is grounded in the quoted sources it was \
-given. Split the answer into factual claims. A claim is supported only if the sources state it \
-or it follows by simple arithmetic from them. Reply JSON: {"supported": <int>, "total": <int>, \
+FAITHFULNESS_SYSTEM = """You check whether an AI answer is grounded in the source passages it was \
+given. Each passage is labelled with the policy document (file) it comes from, so naming that \
+policy or insurer counts as supported. Split the answer into factual claims. A claim is supported \
+only if the passages state it or it follows by simple arithmetic from them. Reply JSON: {"supported": <int>, "total": <int>, \
 "unsupported_claims": ["..."]}. If the answer makes no factual claims, total is 0."""
 
 
@@ -51,7 +52,8 @@ async def judge_correctness(llm: LLM, question: str, reference: str, answer: str
     return await _ask(llm, CORRECTNESS_SYSTEM, p, Correctness)  # type: ignore[return-value]
 
 
-async def judge_faithfulness(llm: LLM, answer: str, sources: list[str]) -> Faithfulness:
-    src = "\n\n".join(f"[{i}] {s}" for i, s in enumerate(sources, 1))
+async def judge_faithfulness(llm: LLM, answer: str, sources: list[tuple[str, str]]) -> Faithfulness:
+    """`sources` are (filename, passage text) pairs: the chunks the answer cited."""
+    src = "\n\n".join(f"[{i}] (file: {f})\n{t}" for i, (f, t) in enumerate(sources, 1))
     p = f"Sources:\n{src}\n\nAI answer: {answer}"
     return await _ask(llm, FAITHFULNESS_SYSTEM, p, Faithfulness)  # type: ignore[return-value]
