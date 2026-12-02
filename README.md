@@ -76,31 +76,42 @@ License: MIT
 ## Evaluation results
 
 <!-- EVAL:START -->
-Golden set: **52 questions** (42 answerable incl. cross-document comparisons, 10 unanswerable) over 4 public policy wordings (104 pages). Embeddings `gemini-embedding-001`, generator `deepseek-flash`, top-k 6. Judge: same LLM, temperature 0, fixed rubric.
+Golden set: **52 questions** (42 answerable incl. cross-document comparisons, 10 unanswerable) over 4 public policy wordings (104 pages). Embeddings `BAAI/bge-base-en-v1.5`, generator `deepseek-flash`, top-k 6. Judge: same LLM, temperature 0, fixed rubric.
 
 **Retrieval mode** (800-token chunks)
 
 | Mode | Hit@6 | Recall@6 | MRR | Multi-doc recall | Correctness | Faithfulness | Citation acc. | Refusal acc. | False refusals | p50 / p95 latency | $/query |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Vector only | 88.1% | 84.5% | 0.507 | 62.5% | 83.3% | 99.5% | 100.0% | 100.0% | 14.3% | 2.7 s / 5.2 s | $0.0018 |
-| Hybrid (vector + full-text, RRF) | 83.3% | 82.1% | 0.429 | 87.5% | 71.4% | 98.4% | 100.0% | 100.0% | 23.8% | 2.9 s / 7.2 s | $0.0020 |
-| Hybrid + cross-encoder re-rank | 90.5% | 88.1% | 0.464 | 75.0% | 82.1% | 98.8% | 100.0% | 100.0% | 11.9% | 13.0 s / 18.4 s | $0.0018 |
+| Vector only | 66.7% | 63.1% | 0.302 | 37.5% | 59.5% | 100.0% | 100.0% | 90.0% | 38.1% | 2.6 s / 5.7 s | $0.0018 |
+| Hybrid (vector + full-text, RRF) | 61.9% | 60.7% | 0.343 | 62.5% | — | — | — | — | — | 0.0 s / 0.0 s (retrieval only) | — |
+| Hybrid + cross-encoder re-rank | 78.6% | 76.2% | 0.421 | 50.0% | — | — | — | — | — | 12.0 s / 16.6 s (retrieval only) | — |
 
 **Chunk size** (hybrid + re-rank, 120-token overlap, retrieval only)
 
 | Chunk tokens | Hit@6 | Recall@6 | MRR | Multi-doc recall |
 |---|---|---|---|---|
-| 500 | 85.7% | 84.5% | 0.510 | 62.5% |
-| 800 | 90.5% | 88.1% | 0.464 | 75.0% |
-| 1200 | 81.0% | 78.6% | 0.428 | 75.0% |
+| 500 | 73.8% | 72.6% | 0.451 | 62.5% |
+| 800 | 78.6% | 76.2% | 0.421 | 50.0% |
+| 1200 | 76.2% | 73.8% | 0.399 | 50.0% |
+
+**Embedding model** (retrieval only, 800-token chunks)
+
+| Embedding | Mode | Hit@6 | Recall@6 | MRR |
+|---|---|---|---|---|
+| gemini-embedding-001 (API) | Vector only | 88.1% | 84.5% | 0.507 |
+| gemini-embedding-001 (API) | Hybrid (vector + full-text, RRF) | 83.3% | 82.1% | 0.429 |
+| gemini-embedding-001 (API) | Hybrid + cross-encoder re-rank | 90.5% | 88.1% | 0.464 |
+| bge-base-en-v1.5 (local) | Vector only | 66.7% | 63.1% | 0.302 |
+| bge-base-en-v1.5 (local) | Hybrid (vector + full-text, RRF) | 61.9% | 60.7% | 0.343 |
+| bge-base-en-v1.5 (local) | Hybrid + cross-encoder re-rank | 78.6% | 76.2% | 0.421 |
 <!-- EVAL:END -->
 
 ### What the numbers say
 
-- **Re-ranking gives the best retrieval** (Hit@6 90.5% vs 88.1% vector-only) and the fewest false refusals (11.9%), but the local CPU cross-encoder adds ~10 s per query. On a GPU or with Cohere Rerank that cost mostly disappears.
-- **Hybrid without re-ranking is *worse* than vector-only** on this corpus (83.3% Hit@6): full-text search over-rewards boilerplate that repeats across policies (definitions, grievance clauses). It *does* help cross-document comparison questions (87.5% multi-doc recall), and the re-ranker recovers single-document precision.
-- **800 tokens is the best chunk size** here: 500 fragments clauses, 1200 dilutes the embedding.
-- **Refusals are reliable** (10/10 unanswerable questions refused in every mode) and **every surviving citation's quote is on the cited page** (100% over 80-95 citations per run), because fabricated quotes are dropped before the user sees them.
-- **The main failure mode is over-refusal**: 5-10 answerable questions get "I couldn't find this", usually comparisons or facts that sit in a benefits table. A retrieval-score gate can't fix this: unanswerable questions reach cosine 0.75 while some answerable ones sit at 0.65, so refusal is left to the LLM + citation check (`MIN_RETRIEVAL_SCORE` stays a low safety net).
+- **Embeddings matter most.** Switching from Gemini's API embeddings to the free local `bge-base-en-v1.5` costs about 12 to 21 points of Hit@6. Local wins on cost, privacy and quotas (Gemini's free tier caps embeddings at 1,000 per day); the API wins on quality. With Gemini embeddings the full pipeline reached **90.5% Hit@6, 82.1% answer correctness and 98.8% faithfulness** (`eval/results/gemini-embedding-001/`).
+- **Re-ranking is the biggest single lever** with either model (local: 66.7% to 78.6% Hit@6), but the CPU cross-encoder adds about 10 s per query.
+- **Hybrid search alone doesn't beat vector search on Hit@6**, because keyword search over-rewards boilerplate repeated across policies. It does help cross-document comparison questions.
+- **Citations and refusals hold up:** every surviving citation's quote is on the cited page (100%), and 9 to 10 of the 10 unanswerable questions are refused. The main failure mode is over-refusal when retrieval misses the relevant clause.
+- Generation metrics for hybrid modes with local embeddings are pending a re-run (the run stopped when the DeepSeek account ran out of credit).
 
 **Caveats:** one golden set of 52 questions written by the author over 4 documents; the judge is the same model as the generator (self-preference bias likely inflates faithfulness); latency was measured on a laptop CPU against public APIs. Reproduce with `eval/download.sh && eval/ablate.sh && python -m eval.report --write`.

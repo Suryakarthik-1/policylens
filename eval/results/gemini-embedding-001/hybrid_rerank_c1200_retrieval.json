@@ -1,0 +1,3123 @@
+{
+  "config": {
+    "mode": "hybrid_rerank",
+    "chunk_tokens": 1200,
+    "chunk_overlap": 120,
+    "top_k": 6,
+    "llm": null,
+    "embedding": "gemini-embedding-001",
+    "reranker": "BAAI/bge-reranker-base",
+    "min_retrieval_score": 0.45,
+    "n_questions": 52,
+    "n_answerable": 42,
+    "n_unanswerable": 10
+  },
+  "retrieval": {
+    "hit@6": 0.8095238095238095,
+    "recall@6": 0.7857142857142857,
+    "mrr": 0.42777777777777776,
+    "multi_hop_recall": 0.75
+  },
+  "latency_s": {
+    "p50": 10.684687217999453,
+    "p95": 12.337740480999855
+  },
+  "vector_score": {
+    "answerable_min": 0.6529072523117112,
+    "answerable_p10": 0.6903153246453223,
+    "unanswerable_max": 0.7594900870627126,
+    "unanswerable_p90": 0.7405663287302073
+  },
+  "records": [
+    {
+      "id": "q01",
+      "type": "factual",
+      "question": "Under the Go Digit Arogya Sanjeevani policy, what is the limit on room rent?",
+      "latency_s": 17.809746160999566,
+      "best_vector_score": 0.7762395410252164,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.988
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.8105
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.209
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.1426
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.1221
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.0353
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q02",
+      "type": "factual",
+      "question": "What is the ICU expense limit in the IFFCO-Tokio Arogya Sanjeevani policy?",
+      "latency_s": 10.032485071000337,
+      "best_vector_score": 0.7310513257980347,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.8669
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.5955
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.2345
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.197
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.1678
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0235
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "id": "q03",
+      "type": "factual",
+      "question": "How much does the Go Digit Arogya Sanjeevani policy pay for cataract treatment?",
+      "latency_s": 10.282519181999305,
+      "best_vector_score": 0.7725107439604211,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9968
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.4834
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.2696
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.1329
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.0656
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.0248
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q04",
+      "type": "factual",
+      "question": "Is there a co-payment in the IFFCO-Tokio Arogya Sanjeevani policy?",
+      "latency_s": 10.514582722000341,
+      "best_vector_score": 0.7584848999977112,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9616
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.8934
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.6985
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.0438
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            13,
+            14
+          ],
+          "score": 0.0005
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            12
+          ],
+          "score": 0.0004
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.2
+    },
+    {
+      "id": "q05",
+      "type": "factual",
+      "question": "What co-payment applies to claims under the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.38473329199951,
+      "best_vector_score": 0.7648052713391037,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.977
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9231
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.4008
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.2941
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            13,
+            14
+          ],
+          "score": 0.0163
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            12
+          ],
+          "score": 0.0055
+        }
+      ],
+      "hit": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "q06",
+      "type": "factual",
+      "question": "What is the waiting period for pre-existing diseases under the IFFCO-Tokio Arogya Sanjeevani policy?",
+      "latency_s": 10.496524834999946,
+      "best_vector_score": 0.7364009775876429,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.9713
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.9611
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.8287
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            14
+          ],
+          "score": 0.739
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.5586
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.4309
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q07",
+      "type": "factual",
+      "question": "Are illnesses in the first month covered by the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.45911886400063,
+      "best_vector_score": 0.7714496391147604,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9417
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9248
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.4674
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.0948
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.0365
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.0216
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.16666666666666666
+    },
+    {
+      "id": "q08",
+      "type": "factual",
+      "question": "How long is the waiting period for joint replacement surgery in the IFFCO-Tokio Arogya Sanjeevani policy?",
+      "latency_s": 10.397749542999009,
+      "best_vector_score": 0.725532217355504,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.3881
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.3246
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.244
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.2257
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.181
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.1333
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q09",
+      "type": "factual",
+      "question": "What is the waiting period for joint replacement in the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.392228938000699,
+      "best_vector_score": 0.7432878766484348,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.2667
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.2539
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.1389
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.0714
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.0573
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0374
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.25
+    },
+    {
+      "id": "q10",
+      "type": "comparison",
+      "question": "Which Arogya Sanjeevani policy has a longer waiting period for joint replacement, Go Digit or IFFCO-Tokio?",
+      "latency_s": 10.573407159999988,
+      "best_vector_score": 0.7287612880752935,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9394
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.8156
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.658
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.5756
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.015
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.0088
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.2
+    },
+    {
+      "id": "q11",
+      "type": "factual",
+      "question": "Within how many days must Go Digit settle or reject a claim under its Arogya Sanjeevani policy?",
+      "latency_s": 10.51400129600006,
+      "best_vector_score": 0.7526150570099076,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9025
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.7919
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            15
+          ],
+          "score": 0.6305
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.6086
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            13,
+            14
+          ],
+          "score": 0.5015
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            14
+          ],
+          "score": 0.013
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "id": "q12",
+      "type": "factual",
+      "question": "How quickly must IFFCO-Tokio settle a claim under the Arogya Sanjeevani policy?",
+      "latency_s": 10.53664068100079,
+      "best_vector_score": 0.7594541311264038,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.8526
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.7027
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0963
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.0602
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            13,
+            14
+          ],
+          "score": 0.0231
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            15
+          ],
+          "score": 0.0183
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.2
+    },
+    {
+      "id": "q13",
+      "type": "comparison",
+      "question": "Between Go Digit and IFFCO-Tokio, which Arogya Sanjeevani insurer commits to settling claims faster?",
+      "latency_s": 10.661189561000356,
+      "best_vector_score": 0.7226176857948303,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.5505
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.5351
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.4396
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.3808
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.0032
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            12
+          ],
+          "score": 0.0006
+        }
+      ],
+      "hit": 1.0,
+      "recall": 0.5,
+      "mrr": 0.2
+    },
+    {
+      "id": "q14",
+      "type": "factual",
+      "question": "How does the cumulative bonus work in the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.511493566000354,
+      "best_vector_score": 0.7466109101044047,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9842
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.3532
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.3056
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.1847
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            17
+          ],
+          "score": 0.09
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.0287
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "q15",
+      "type": "factual",
+      "question": "Under Go Digit's Arogya Sanjeevani, what happens to the cumulative bonus after a claim is made?",
+      "latency_s": 9.765810449998753,
+      "best_vector_score": 0.7512874827172605,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9832
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.9544
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.9531
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.7027
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.2778
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            15
+          ],
+          "score": 0.1985
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "q16",
+      "type": "factual",
+      "question": "What is the ambulance cover under the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.629814849000468,
+      "best_vector_score": 0.738765910937435,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9417
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.8236
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.2264
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.1241
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.0136
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.003
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.16666666666666666
+    },
+    {
+      "id": "q17",
+      "type": "factual",
+      "question": "Does the IFFCO-Tokio Arogya Sanjeevani policy pay for an ambulance?",
+      "latency_s": 10.50806138400003,
+      "best_vector_score": 0.7417123317718506,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.7159
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.5269
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0859
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.036
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            21,
+            23
+          ],
+          "score": 0.0163
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.0003
+        }
+      ],
+      "hit": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "q18",
+      "type": "factual",
+      "question": "For how many days before and after hospitalisation are expenses covered under the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.617588058001274,
+      "best_vector_score": 0.7592563176598373,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9993
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.864
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.8292
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.8018
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.3345
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.3233
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q19",
+      "type": "factual",
+      "question": "What is the limit for modern treatments like robotic surgery in the IFFCO-Tokio Arogya Sanjeevani policy?",
+      "latency_s": 10.681245153000418,
+      "best_vector_score": 0.7320915460586548,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.5286
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.2892
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.1861
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.0015
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            9,
+            11
+          ],
+          "score": 0.0015
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            9,
+            10
+          ],
+          "score": 0.0011
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.25
+    },
+    {
+      "id": "q20",
+      "type": "factual",
+      "question": "Does Go Digit's Arogya Sanjeevani cover oral chemotherapy?",
+      "latency_s": 10.520584624999174,
+      "best_vector_score": 0.7384659959714418,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.3754
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            28,
+            32
+          ],
+          "score": 0.2139
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.1243
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0133
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.0126
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            20,
+            23
+          ],
+          "score": 0.0021
+        }
+      ],
+      "hit": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "q21",
+      "type": "factual",
+      "question": "Are maternity and childbirth expenses covered by the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.622939365001002,
+      "best_vector_score": 0.7566655423244524,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9944
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9837
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            10,
+            12
+          ],
+          "score": 0.5075
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.2658
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            9,
+            11
+          ],
+          "score": 0.003
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.0007
+        }
+      ],
+      "hit": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "q22",
+      "type": "factual",
+      "question": "What is the free look period in the IFFCO-Tokio Arogya Sanjeevani policy?",
+      "latency_s": 10.636648699000943,
+      "best_vector_score": 0.7280144908432514,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.7803
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.6933
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            18
+          ],
+          "score": 0.687
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.4799
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            7
+          ],
+          "score": 0.469
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.1949
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "id": "q23",
+      "type": "factual",
+      "question": "If I cancel my Go Digit Arogya Sanjeevani policy in the free look period, when do I get my refund?",
+      "latency_s": 10.556443801999194,
+      "best_vector_score": 0.7101268345041982,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.9321
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.9258
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            7
+          ],
+          "score": 0.9106
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            18
+          ],
+          "score": 0.7984
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.1096
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.0958
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "q24",
+      "type": "factual",
+      "question": "What grace period does the Go Digit Arogya Sanjeevani policy allow for premium payment?",
+      "latency_s": 10.531304314999943,
+      "best_vector_score": 0.7399636662028048,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9953
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            3,
+            4
+          ],
+          "score": 0.8407
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            18
+          ],
+          "score": 0.3872
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.1292
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            7
+          ],
+          "score": 0.0947
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.0911
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "q25",
+      "type": "factual",
+      "question": "Up to what age can dependent children be covered under the IFFCO-Tokio Arogya Sanjeevani policy?",
+      "latency_s": 10.684687217999453,
+      "best_vector_score": 0.7399190068244934,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9941
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.2683
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.1762
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            2,
+            4
+          ],
+          "score": 0.1759
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.0084
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.0069
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.25
+    },
+    {
+      "id": "q26",
+      "type": "comparison",
+      "question": "How long do I have to submit hospitalisation reimbursement documents after discharge under Go Digit vs IFFCO-Tokio Arogya Sanjeevani?",
+      "latency_s": 10.666184409999914,
+      "best_vector_score": 0.7148667573928833,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.9154
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            17,
+            18
+          ],
+          "score": 0.8281
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            13
+          ],
+          "score": 0.7935
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.1045
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0842
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.0536
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "q27",
+      "type": "factual",
+      "question": "What is the minimum age for bariatric surgery to be covered under the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.522233568000956,
+      "best_vector_score": 0.729812183087704,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.997
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.8262
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            9,
+            10
+          ],
+          "score": 0.5614
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            9,
+            11
+          ],
+          "score": 0.1554
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.0388
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.0067
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "id": "q28",
+      "type": "factual",
+      "question": "What happens if the life assured dies of illness during the waiting period of the Bajaj Life Saral Jeevan Bima?",
+      "latency_s": 10.693794733000686,
+      "best_vector_score": 0.6976949572563171,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.9399
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.8447
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.3934
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.074
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.0722
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.0259
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q29",
+      "type": "factual",
+      "question": "How long is the waiting period in the Aditya Birla Sun Life Saral Jeevan Bima, and does it apply after revival?",
+      "latency_s": 10.57654719600032,
+      "best_vector_score": 0.6983940241806535,
+      "retrieved": [
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            4
+          ],
+          "score": 0.9846
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            12,
+            13
+          ],
+          "score": 0.3478
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            11
+          ],
+          "score": 0.2048
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.036
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            15
+          ],
+          "score": 0.0157
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.0149
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q30",
+      "type": "factual",
+      "question": "What does the Bajaj Life Saral Jeevan Bima pay if the life assured commits suicide in the first year?",
+      "latency_s": 10.747043011999267,
+      "best_vector_score": 0.702249249882974,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.5809
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            10,
+            11
+          ],
+          "score": 0.0748
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.0188
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.0187
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            6,
+            6
+          ],
+          "score": 0.0134
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            16,
+            17
+          ],
+          "score": 0.0119
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "q31",
+      "type": "factual",
+      "question": "Is suicide covered under the ABSLI Saral Jeevan Bima?",
+      "latency_s": 13.747684406998815,
+      "best_vector_score": 0.6882785968946586,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            10,
+            11
+          ],
+          "score": 0.0267
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            13,
+            14
+          ],
+          "score": 0.0079
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            23,
+            25
+          ],
+          "score": 0.007
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            17
+          ],
+          "score": 0.0043
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.003
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.0015
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "q32",
+      "type": "factual",
+      "question": "What grace period does the Bajaj Life Saral Jeevan Bima allow?",
+      "latency_s": 12.139844817000267,
+      "best_vector_score": 0.6903153246453223,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.1528
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.0269
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            6,
+            6
+          ],
+          "score": 0.021
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            18
+          ],
+          "score": 0.0165
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.011
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            7
+          ],
+          "score": 0.0022
+        }
+      ],
+      "hit": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "q33",
+      "type": "factual",
+      "question": "Does insurance cover continue during the grace period of the ABSLI Saral Jeevan Bima?",
+      "latency_s": 12.17837867399976,
+      "best_vector_score": 0.6755563624700635,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            18
+          ],
+          "score": 0.28
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.0872
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            11
+          ],
+          "score": 0.039
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            17
+          ],
+          "score": 0.0387
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            17
+          ],
+          "score": 0.0365
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            7
+          ],
+          "score": 0.0202
+        }
+      ],
+      "hit": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "q34",
+      "type": "factual",
+      "question": "What is the free look period of the Bajaj Life Saral Jeevan Bima and how fast is the refund?",
+      "latency_s": 11.749821878998773,
+      "best_vector_score": 0.7170518974003914,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.9824
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.7621
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            8,
+            9
+          ],
+          "score": 0.6629
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            18
+          ],
+          "score": 0.5075
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            7
+          ],
+          "score": 0.2647
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.0392
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q35",
+      "type": "factual",
+      "question": "How long do I have to revive a lapsed ABSLI Saral Jeevan Bima policy?",
+      "latency_s": 11.123378856000272,
+      "best_vector_score": 0.7434000441491646,
+      "retrieved": [
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            11
+          ],
+          "score": 0.9821
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            9,
+            10
+          ],
+          "score": 0.0342
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            7
+          ],
+          "score": 0.0187
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.0104
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            10,
+            11
+          ],
+          "score": 0.0018
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.0018
+        }
+      ],
+      "hit": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "q36",
+      "type": "factual",
+      "question": "Is there any maturity benefit in the Bajaj Life Saral Jeevan Bima?",
+      "latency_s": 10.902659904999382,
+      "best_vector_score": 0.7416527271270752,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.4801
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            16,
+            17
+          ],
+          "score": 0.1733
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.1717
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            6,
+            6
+          ],
+          "score": 0.0689
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.0455
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.0156
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "id": "q37",
+      "type": "factual",
+      "question": "What is the death benefit for a regular premium Bajaj Life Saral Jeevan Bima policy?",
+      "latency_s": 10.801918785000453,
+      "best_vector_score": 0.7495569810139237,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.8705
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.7239
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.2053
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.1289
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            16,
+            17
+          ],
+          "score": 0.0813
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.0489
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "q38",
+      "type": "factual",
+      "question": "Can I take a loan against the ABSLI Saral Jeevan Bima policy?",
+      "latency_s": 10.793429908999315,
+      "best_vector_score": 0.6529072523117112,
+      "retrieved": [
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            11
+          ],
+          "score": 0.0135
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.0091
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.0015
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            9,
+            10
+          ],
+          "score": 0.0012
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.0007
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.0007
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q39",
+      "type": "factual",
+      "question": "Does the Bajaj Life Saral Jeevan Bima have a surrender value?",
+      "latency_s": 12.337740480999855,
+      "best_vector_score": 0.7228513525216979,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.6069
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            4
+          ],
+          "score": 0.0689
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.0316
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            9,
+            10
+          ],
+          "score": 0.0209
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.0162
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            11,
+            13
+          ],
+          "score": 0.0111
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.25
+    },
+    {
+      "id": "q40",
+      "type": "factual",
+      "question": "Can riders be added to the Bajaj Life Saral Jeevan Bima?",
+      "latency_s": 12.509267662000639,
+      "best_vector_score": 0.6950171200936177,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.0333
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.0114
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.0105
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            16,
+            17
+          ],
+          "score": 0.006
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.0039
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            10,
+            11
+          ],
+          "score": 0.0032
+        }
+      ],
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q41",
+      "type": "comparison",
+      "question": "Do either of the two Saral Jeevan Bima policies (Bajaj Life and ABSLI) allow policy loans?",
+      "latency_s": 11.122449026999675,
+      "best_vector_score": 0.652997612953186,
+      "retrieved": [
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.268
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.1048
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.0668
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.0515
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.041
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            11
+          ],
+          "score": 0.0204
+        }
+      ],
+      "hit": 1.0,
+      "recall": 0.5,
+      "mrr": 0.16666666666666666
+    },
+    {
+      "id": "q42",
+      "type": "factual",
+      "question": "What is the ABSLI toll-free customer care number in the Saral Jeevan Bima policy document?",
+      "latency_s": 11.376637938001295,
+      "best_vector_score": 0.7067475529535878,
+      "retrieved": [
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.955
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            17
+          ],
+          "score": 0.1605
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.1398
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.0488
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            17,
+            20
+          ],
+          "score": 0.039
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            11
+          ],
+          "score": 0.0331
+        }
+      ],
+      "hit": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "q43",
+      "type": "unanswerable",
+      "question": "What is the annual premium for a 30-year-old for Rs 5 lakh cover under the Go Digit Arogya Sanjeevani policy?",
+      "latency_s": 10.809640123999998,
+      "best_vector_score": 0.7405663287302073,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9387
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.8981
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.2892
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.0017
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.0017
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.0015
+        }
+      ]
+    },
+    {
+      "id": "q44",
+      "type": "unanswerable",
+      "question": "What is IFFCO-Tokio's claim settlement ratio?",
+      "latency_s": 11.631061787000363,
+      "best_vector_score": 0.6613404750823975,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0518
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.044
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            12
+          ],
+          "score": 0.0046
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            13,
+            14
+          ],
+          "score": 0.0042
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            15
+          ],
+          "score": 0.003
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.0005
+        }
+      ]
+    },
+    {
+      "id": "q45",
+      "type": "unanswerable",
+      "question": "How many network hospitals does Go Digit have in Chennai?",
+      "latency_s": 11.231946889000028,
+      "best_vector_score": 0.6581571305896574,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.1244
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0531
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            17,
+            18
+          ],
+          "score": 0.0005
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            13
+          ],
+          "score": 0.0005
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            2
+          ],
+          "score": 0.0002
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "score": 0.0001
+        }
+      ]
+    },
+    {
+      "id": "q46",
+      "type": "unanswerable",
+      "question": "Who is the CEO of Aditya Birla Sun Life Insurance?",
+      "latency_s": 11.282504893000805,
+      "best_vector_score": 0.650572657585144,
+      "retrieved": [
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.2289
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            12,
+            13
+          ],
+          "score": 0.1585
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            17
+          ],
+          "score": 0.1123
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            4
+          ],
+          "score": 0.0168
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            17,
+            20
+          ],
+          "score": 0.001
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            14
+          ],
+          "score": 0.0004
+        }
+      ]
+    },
+    {
+      "id": "q47",
+      "type": "unanswerable",
+      "question": "What commission do agents earn on the ABSLI Saral Jeevan Bima?",
+      "latency_s": 11.111316939999597,
+      "best_vector_score": 0.6303816658030958,
+      "retrieved": [
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            17
+          ],
+          "score": 0.0095
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            11
+          ],
+          "score": 0.0064
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.0063
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            14,
+            15
+          ],
+          "score": 0.0031
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.0026
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            20,
+            21
+          ],
+          "score": 0.0025
+        }
+      ]
+    },
+    {
+      "id": "q48",
+      "type": "unanswerable",
+      "question": "Which hospitals in Bangalore are blacklisted by IFFCO-Tokio?",
+      "latency_s": 11.118534422001176,
+      "best_vector_score": 0.7049131393432617,
+      "retrieved": [
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0619
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.017
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            21,
+            23
+          ],
+          "score": 0.0021
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            20,
+            23
+          ],
+          "score": 0.002
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            23,
+            25
+          ],
+          "score": 0.0002
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            20,
+            21
+          ],
+          "score": 0.0002
+        }
+      ]
+    },
+    {
+      "id": "q49",
+      "type": "unanswerable",
+      "question": "What was Bajaj Life Insurance's net profit last financial year?",
+      "latency_s": 11.068997299998955,
+      "best_vector_score": 0.6393606662750244,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.0196
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.0173
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.0145
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            11,
+            13
+          ],
+          "score": 0.0074
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            16,
+            17
+          ],
+          "score": 0.0048
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.0031
+        }
+      ]
+    },
+    {
+      "id": "q50",
+      "type": "unanswerable",
+      "question": "What is the maximum sum assured I can buy under the Bajaj Life Saral Jeevan Bima?",
+      "latency_s": 11.073244295999757,
+      "best_vector_score": 0.6732502774447049,
+      "retrieved": [
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            3,
+            5
+          ],
+          "score": 0.3771
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            7,
+            8
+          ],
+          "score": 0.0636
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.0247
+        },
+        {
+          "doc": "absli_saral_jeevan_bima.pdf",
+          "pages": [
+            4,
+            7
+          ],
+          "score": 0.0146
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            1,
+            3
+          ],
+          "score": 0.0146
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            5,
+            6
+          ],
+          "score": 0.0057
+        }
+      ]
+    },
+    {
+      "id": "q51",
+      "type": "unanswerable",
+      "question": "Does the Go Digit Arogya Sanjeevani policy cover my pet dog's surgery?",
+      "latency_s": 10.808652962999986,
+      "best_vector_score": 0.7594900870627126,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.9278
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            19,
+            20
+          ],
+          "score": 0.8088
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.4026
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            18,
+            20
+          ],
+          "score": 0.2374
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.0012
+        },
+        {
+          "doc": "iffco_arogya_sanjeevani.pdf",
+          "pages": [
+            9,
+            11
+          ],
+          "score": 0.0008
+        }
+      ]
+    },
+    {
+      "id": "q52",
+      "type": "unanswerable",
+      "question": "What is the current share price of Go Digit General Insurance?",
+      "latency_s": 10.947486394001317,
+      "best_vector_score": 0.5882914662361145,
+      "retrieved": [
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            1,
+            1
+          ],
+          "score": 0.0303
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            14
+          ],
+          "score": 0.001
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            16,
+            17
+          ],
+          "score": 0.0007
+        },
+        {
+          "doc": "bajaj_saral_jeevan_bima.pdf",
+          "pages": [
+            11,
+            11
+          ],
+          "score": 0.0007
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            15,
+            16
+          ],
+          "score": 0.0006
+        },
+        {
+          "doc": "digit_arogya_sanjeevani.pdf",
+          "pages": [
+            12,
+            12
+          ],
+          "score": 0.0006
+        }
+      ]
+    }
+  ]
+}

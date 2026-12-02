@@ -31,13 +31,18 @@ def pct(x: float) -> str:
 
 def render() -> str:
     out: list[str] = []
-    any_run = load("hybrid_rerank_c800") or load("vector_c800")
+    runs = [load(f.stem) for f in sorted(RES.glob("*.json"))]
+    embeddings = {d["config"]["embedding"] for d in runs if d}
+    assert len(embeddings) <= 1, f"results mix embedding models: {embeddings}"
+    gen = next((d for d in runs if d and d["config"]["llm"]), None)
+    any_run = gen or next((d for d in runs if d), None)
     if any_run:
         c = any_run["config"]
+        llm = f"generator `{c['llm']}`, " if c["llm"] else ""
         out.append(
             f"Golden set: **{c['n_questions']} questions** ({c['n_answerable']} answerable incl. "
             f"cross-document comparisons, {c['n_unanswerable']} unanswerable) over 4 public policy "
-            f"wordings (104 pages). Embeddings `{c['embedding']}`, generator `{c['llm']}`, "
+            f"wordings (104 pages). Embeddings `{c['embedding']}`, {llm}"
             f"top-k {c['top_k']}. Judge: same LLM, temperature 0, fixed rubric.\n"
         )
     out.append("**Retrieval mode** (800-token chunks)\n")
@@ -48,7 +53,18 @@ def render() -> str:
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for key, label in MODES:
         d = load(f"{key}_c800")
-        if not d:
+        ret = load(f"{key}_c800_retrieval")
+        if d is None and ret is None:
+            continue
+        if d is None:
+            # Retrieval measured, generation not (yet) re-run for this embedding model.
+            assert ret is not None
+            r, lat = ret["retrieval"], ret["latency_s"]
+            out.append(
+                f"| {label} | {pct(r['hit@6'])} | {pct(r['recall@6'])} | {r['mrr']:.3f} | "
+                f"{pct(r['multi_hop_recall'])} | — | — | — | — | — | "
+                f"{lat['p50']:.1f} s / {lat['p95']:.1f} s (retrieval only) | — |"
+            )
             continue
         r, g, lat, cost = d["retrieval"], d["generation"], d["latency_s"], d["cost"]
         out.append(
@@ -69,6 +85,23 @@ def render() -> str:
                 f"| {size} | {pct(r['hit@6'])} | {pct(r['recall@6'])} | {r['mrr']:.3f} | "
                 f"{pct(r['multi_hop_recall'])} |"
             )
+    archive = RES / "gemini-embedding-001"
+    if archive.exists():
+        out.append("\n**Embedding model** (retrieval only, 800-token chunks)\n")
+        out.append("| Embedding | Mode | Hit@6 | Recall@6 | MRR |")
+        out.append("|---|---|---|---|---|")
+        for folder, label in (
+            (archive, "gemini-embedding-001 (API)"),
+            (RES, "bge-base-en-v1.5 (local)"),
+        ):
+            for key, mode in MODES:
+                p = folder / f"{key}_c800_retrieval.json"
+                if p.exists():
+                    r = json.loads(p.read_text())["retrieval"]
+                    out.append(
+                        f"| {label} | {mode} | {pct(r['hit@6'])} | {pct(r['recall@6'])} | "
+                        f"{r['mrr']:.3f} |"
+                    )
     return "\n".join(out)
 
 
