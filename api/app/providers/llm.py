@@ -1,9 +1,9 @@
 """LLM providers behind one small interface (Gemini by default, fake for tests)."""
 
 import logging
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
@@ -46,6 +46,12 @@ class LLM(Protocol):
         """Generate a completion (JSON when `json_schema` is given)."""
         ...
 
+    def stream(
+        self, system: str, prompt: str, *, json_schema: dict[str, object] | None = None
+    ) -> AsyncIterator[str | LLMResult]:
+        """Yield text deltas, then one final LLMResult (full text + token usage)."""
+        ...
+
 
 class GeminiLLM:
     """Google Gemini via the google-genai SDK, temperature 0."""
@@ -74,6 +80,14 @@ class GeminiLLM:
                 log.warning("model %s unavailable, trying fallback: %s", m, exc)
                 last = exc
         raise LLMUnavailableError("All configured LLMs are unavailable") from last
+
+    async def stream(
+        self, system: str, prompt: str, *, json_schema: dict[str, object] | None = None
+    ) -> AsyncIterator[str | LLMResult]:
+        """Gemini is an optional provider: emit the whole reply as one delta."""
+        res = await self.complete(system, prompt, json_schema=json_schema)
+        yield res.text
+        yield res
 
     @retry(
         wait=wait_exponential(min=1, max=20),
@@ -121,11 +135,8 @@ class OpenAICompatLLM:
     async def complete(
         self, system: str, prompt: str, *, json_schema: dict[str, object] | None = None
     ) -> LLMResult:
-        if json_schema:
-            # json_object mode is the portable subset; the schema goes in the prompt.
-            import json
-
-            system = f"{system}\n\nReply with a single JSON object matching this JSON schema:\n{json.dumps(json_schema)}"
+        # json_object mode is the portable subset; the schema goes in the prompt.
+        system = _with_schema(system, json_schema)
         resp = await self._client.chat.completions.create(
             model=self.model,
             temperature=0.0,
@@ -138,6 +149,49 @@ class OpenAICompatLLM:
             input_tokens=u.prompt_tokens if u else 0,
             output_tokens=u.completion_tokens if u else 0,
         )
+
+    def stream(
+        self, system: str, prompt: str, *, json_schema: dict[str, object] | None = None
+    ) -> AsyncIterator[str | LLMResult]:
+        return _openai_stream(self._client, self.model, system, prompt, json_schema)
+
+
+def _with_schema(system: str, json_schema: dict[str, object] | None) -> str:
+    import json
+
+    if not json_schema:
+        return system
+    return (
+        f"{system}\n\nReply with a single JSON object matching this JSON schema "
+        f"(keep the property order):\n{json.dumps(json_schema)}"
+    )
+
+
+async def _openai_stream(
+    client: Any, model: str, system: str, prompt: str, json_schema: dict[str, object] | None
+) -> AsyncIterator[str | LLMResult]:
+    stream = await client.chat.completions.create(
+        model=model,
+        temperature=0.0,
+        stream=True,
+        stream_options={"include_usage": True},
+        messages=[
+            {"role": "system", "content": _with_schema(system, json_schema)},
+            {"role": "user", "content": prompt},
+        ],
+        response_format={"type": "json_object"} if json_schema else {"type": "text"},
+    )
+    parts: list[str] = []
+    tin = tout = 0
+    async for ev in stream:
+        if ev.usage:
+            tin, tout = ev.usage.prompt_tokens, ev.usage.completion_tokens
+        for ch in ev.choices or []:
+            delta = ch.delta.content if ch.delta else None
+            if delta:
+                parts.append(delta)
+                yield delta
+    yield LLMResult("".join(parts), tin, tout)
 
 
 class FakeLLM:
@@ -153,6 +207,14 @@ class FakeLLM:
     ) -> LLMResult:
         self.calls.append((system, prompt))
         return LLMResult(self._responder(system, prompt, json_schema is not None), 10, 5)
+
+    async def stream(
+        self, system: str, prompt: str, *, json_schema: dict[str, object] | None = None
+    ) -> AsyncIterator[str | LLMResult]:
+        res = await self.complete(system, prompt, json_schema=json_schema)
+        for i in range(0, len(res.text), 7):
+            yield res.text[i : i + 7]
+        yield res
 
 
 def get_llm(settings: Settings) -> LLM:

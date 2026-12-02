@@ -11,3 +11,4 @@ node_modules/
 data/
 eval/data/
 eval/results/log_*.txt
+.claude/

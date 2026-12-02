@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     app_name: str = "PolicyLens"
     environment: str = "dev"
+    # Web origins allowed to call the API (JSON list in env).
+    cors_origins: list[str] = ["http://localhost:3000"]
     database_url: str = "postgresql+asyncpg://policylens:policylens@localhost:5432/policylens"
 
     # Storage
@@ -23,23 +25,23 @@ class Settings(BaseSettings):
     max_upload_mb: int = 20
 
     # Embeddings
-    embedding_provider: str = "gemini"  # gemini | fake
-    embedding_model: str = "gemini-embedding-001"
+    embedding_provider: str = "local"  # local | gemini | fake
+    embedding_model: str = "BAAI/bge-base-en-v1.5"
     embedding_dim: int = 768
     embedding_batch_size: int = 64
     # Texts per minute sent to the embedding API (Gemini free tier: 100).
     embedding_rpm: int = 90
     # Estimated tokens per minute (Gemini free tier: 30,000).
     embedding_tpm: int = 25000
-    gemini_api_key: str = ""
+    gemini_api_key: str = ""  # only for the optional gemini providers
 
     # Generation
-    llm_provider: str = "gemini"  # gemini | openai | fake
+    llm_provider: str = "openai"  # openai (any OpenAI-compatible API) | gemini | fake
     # OpenAI-compatible endpoint (OpenAI, DeepSeek, Groq, local vLLM/Ollama...)
     openai_api_key: str = ""
-    openai_base_url: str | None = None
-    llm_model: str = "gemini-3.8-flash"
-    # Tried in order when the primary model is overloaded (503/429).
+    openai_base_url: str | None = "https://api.deepseek.com"
+    llm_model: str = "deepseek-flash"
+    # Gemini only: tried in order when the primary model is overloaded (503/429).
     llm_fallback_models: list[str] = ["gemini-3.5-flash", "gemini-3.1-flash-lite"]
     top_k: int = 6
     # vector | hybrid | hybrid_rerank  (ablations in eval/)

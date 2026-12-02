@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid #1b2a41;
+  outline-offset: 2px;
+}
+
+/* react-pdf text layer: our quote highlight */
+.react-pdf__Page__textContent mark.quote {
+  background: rgba(255, 228, 92, 0.75);
+  color: transparent;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

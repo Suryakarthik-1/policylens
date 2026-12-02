@@ -3,17 +3,20 @@
 import json
 import logging
 import uuid
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
 from app.providers.embeddings import Embedder
-from app.providers.llm import LLM
+from app.providers.llm import LLM, LLMResult
 from app.providers.rerank import Reranker
 from app.rag import prompts
 from app.rag.citations import locate_page, quote_in_text
+from app.rag.jsonstream import JsonFieldStreamer
 from app.rag.retrieve import Retrieved
 from app.rag.search import best_vector_score, retrieve
 
@@ -117,20 +120,27 @@ def validate_citations(raw: LLMAnswer, chunks: list[Retrieved]) -> tuple[list[Ci
     return good, dropped
 
 
-async def answer_question(
+@dataclass
+class _Prepared:
+    standalone: str
+    chunks: list[Retrieved]
+    refusal: str | None
+
+
+async def _prepare(
     *,
     session: AsyncSession,
     llm: LLM,
     embedder: Embedder,
+    reranker: Reranker | None,
     settings: Settings,
     user_id: str,
-    reranker: Reranker | None = None,
-    mode: str | None = None,
     question: str,
-    history: list[tuple[str, str]] | None = None,
-    document_ids: list[uuid.UUID] | None = None,
-) -> AnswerResult:
-    """Answer from the user's documents with citations, or refuse."""
+    history: list[tuple[str, str]] | None,
+    document_ids: list[uuid.UUID] | None,
+    mode: str | None,
+) -> _Prepared:
+    """Rewrite, retrieve and apply the pre-generation refusal gates."""
     standalone = await rewrite_question(llm, question, history or [])
     chunks = await retrieve(
         session=session,
@@ -142,44 +152,159 @@ async def answer_question(
         document_ids=document_ids,
         mode=mode,
     )
+    refusal = None
+    if not chunks:
+        refusal = "no_documents"
+    elif best_vector_score(chunks) < settings.min_retrieval_score:
+        refusal = "low_retrieval_score"
+    return _Prepared(standalone, chunks, refusal)
 
-    def refuse(reason: str, **kw: object) -> AnswerResult:
+
+def _finalize(question: str, prep: _Prepared, raw: LLMAnswer, tin: int, tout: int) -> AnswerResult:
+    """Validate citations and decide answer vs refusal."""
+
+    def refuse(reason: str, dropped: int = 0) -> AnswerResult:
         return AnswerResult(
             question,
-            standalone,
+            prep.standalone,
             REFUSAL,
             False,
             0.0,
             [],
-            chunks,
+            prep.chunks,
             refusal_reason=reason,
-            **kw,  # type: ignore[arg-type]
+            input_tokens=tin,
+            output_tokens=tout,
+            dropped_citations=dropped,
         )
 
-    if not chunks:
-        return refuse("no_documents")
-    if best_vector_score(chunks) < settings.min_retrieval_score:
-        return refuse("low_retrieval_score")
-
-    raw, tin, tout = await generate_answer(llm, standalone, chunks)
     if not raw.answerable:
-        return refuse("model_unanswerable", input_tokens=tin, output_tokens=tout)
-
-    citations, dropped = validate_citations(raw, chunks)
+        return refuse("model_unanswerable")
+    citations, dropped = validate_citations(raw, prep.chunks)
     if not citations:
-        return refuse(
-            "no_valid_citations", input_tokens=tin, output_tokens=tout, dropped_citations=dropped
-        )
-
+        return refuse("no_valid_citations", dropped)
     return AnswerResult(
         question=question,
-        standalone_question=standalone,
+        standalone_question=prep.standalone,
         answer=raw.answer,
         answerable=True,
         confidence=raw.confidence,
         citations=citations,
-        sources=chunks,
+        sources=prep.chunks,
         input_tokens=tin,
         output_tokens=tout,
         dropped_citations=dropped,
     )
+
+
+async def answer_question(
+    *,
+    session: AsyncSession,
+    llm: LLM,
+    embedder: Embedder,
+    settings: Settings,
+    user_id: str,
+    question: str,
+    history: list[tuple[str, str]] | None = None,
+    document_ids: list[uuid.UUID] | None = None,
+    reranker: Reranker | None = None,
+    mode: str | None = None,
+) -> AnswerResult:
+    """Answer from the user's documents with citations, or refuse."""
+    prep = await _prepare(
+        session=session,
+        llm=llm,
+        embedder=embedder,
+        reranker=reranker,
+        settings=settings,
+        user_id=user_id,
+        question=question,
+        history=history,
+        document_ids=document_ids,
+        mode=mode,
+    )
+    if prep.refusal:
+        return AnswerResult(
+            question,
+            prep.standalone,
+            REFUSAL,
+            False,
+            0.0,
+            [],
+            prep.chunks,
+            refusal_reason=prep.refusal,
+        )
+    raw, tin, tout = await generate_answer(llm, prep.standalone, prep.chunks)
+    return _finalize(question, prep, raw, tin, tout)
+
+
+async def answer_question_stream(
+    *,
+    session: AsyncSession,
+    llm: LLM,
+    embedder: Embedder,
+    settings: Settings,
+    user_id: str,
+    question: str,
+    history: list[tuple[str, str]] | None = None,
+    document_ids: list[uuid.UUID] | None = None,
+    reranker: Reranker | None = None,
+    mode: str | None = None,
+) -> AsyncIterator[tuple[str, Any]]:
+    """Same pipeline as `answer_question`, as events for Server-Sent Events.
+
+    Yields ("sources", chunks), then ("token", text) deltas of the answer, then
+    ("final", AnswerResult). If the final answer is a refusal or had to be regenerated,
+    the client replaces the streamed text with the final answer.
+    """
+    prep = await _prepare(
+        session=session,
+        llm=llm,
+        embedder=embedder,
+        reranker=reranker,
+        settings=settings,
+        user_id=user_id,
+        question=question,
+        history=history,
+        document_ids=document_ids,
+        mode=mode,
+    )
+    yield "meta", {"standalone_question": prep.standalone}
+    yield "sources", prep.chunks
+    if prep.refusal:
+        yield (
+            "final",
+            AnswerResult(
+                question,
+                prep.standalone,
+                REFUSAL,
+                False,
+                0.0,
+                [],
+                prep.chunks,
+                refusal_reason=prep.refusal,
+            ),
+        )
+        return
+
+    streamer = JsonFieldStreamer("answer")
+    final: LLMResult | None = None
+    async for part in llm.stream(
+        prompts.ANSWER_SYSTEM,
+        prompts.answer_prompt(prep.standalone, prep.chunks),
+        json_schema=LLMAnswer.model_json_schema(),
+    ):
+        if isinstance(part, LLMResult):
+            final = part
+        elif text := streamer.feed(part):
+            yield "token", text
+    assert final is not None
+    try:
+        raw = LLMAnswer.model_validate_json(final.text)
+        tin, tout = final.input_tokens, final.output_tokens
+    except (ValidationError, json.JSONDecodeError):
+        # Same contract as the non-streaming path: one corrective retry.
+        raw, tin, tout = await generate_answer(llm, prep.standalone, prep.chunks)
+        tin += final.input_tokens
+        tout += final.output_tokens
+    yield "final", _finalize(question, prep, raw, tin, tout)

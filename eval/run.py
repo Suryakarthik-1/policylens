@@ -124,7 +124,9 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     if args.min_score is not None:
         overrides["min_retrieval_score"] = args.min_score
     settings = get_settings().model_copy(update=overrides)
-    user = f"eval-c{settings.chunk_tokens}-o{settings.chunk_overlap_tokens}"
+    # One eval user per (embedding model, chunking) so configurations never mix vectors.
+    model_slug = settings.embedding_model.split("/")[-1]
+    user = f"eval-{model_slug}-c{settings.chunk_tokens}-o{settings.chunk_overlap_tokens}"
     names = await ensure_ingested(settings, user)
 
     golden = load_golden(ROOT / "golden.jsonl", args.limit, args.ids)

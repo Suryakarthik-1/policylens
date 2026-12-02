@@ -2,9 +2,11 @@
 
 import hashlib
 import uuid
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -88,7 +90,36 @@ async def list_documents(session: Session, user: User) -> list[Document]:
 @router.get("/{doc_id}", response_model=DocumentOut)
 async def get_document(doc_id: uuid.UUID, session: Session, user: User) -> Document:
     """Ingestion status/progress for one document (poll this for the progress bar)."""
+    return await _owned(doc_id, session, user)
+
+
+async def _owned(doc_id: uuid.UUID, session: AsyncSession, user: str) -> Document:
+    """Load a document, 404 unless it belongs to `user` (never reveal others' ids)."""
     doc = await session.get(Document, doc_id)
     if doc is None or doc.user_id != user:
         raise HTTPException(404, "Document not found")
     return doc
+
+
+@router.get("/{doc_id}/file", response_class=FileResponse)
+async def get_document_file(doc_id: uuid.UUID, session: Session, user: User) -> FileResponse:
+    """The original PDF, for the citation viewer."""
+    doc = await _owned(doc_id, session, user)
+    path = Path(doc.storage_path)
+    if not path.exists():
+        raise HTTPException(404, "File missing from storage")
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename=doc.filename,
+        content_disposition_type="inline",
+    )
+
+
+@router.delete("/{doc_id}", status_code=204)
+async def delete_document(doc_id: uuid.UUID, session: Session, user: User) -> None:
+    """Delete a document, its chunks and its stored file."""
+    doc = await _owned(doc_id, session, user)
+    Path(doc.storage_path).unlink(missing_ok=True)
+    await session.delete(doc)
+    await session.commit()

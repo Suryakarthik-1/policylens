@@ -76,3 +76,53 @@ async def test_ask_returns_cited_answer_and_refuses_off_topic(
                 assert r.json()["refusal_reason"] == "no_documents"
     finally:
         app.dependency_overrides.clear()
+
+
+def _parse_sse(body: str) -> list[tuple[str, object]]:
+    out = []
+    for block in body.strip().split("\n\n"):
+        lines = dict(line.split(": ", 1) for line in block.splitlines())
+        out.append((lines["event"], json.loads(lines["data"])))
+    return out
+
+
+async def test_stream_file_and_delete(policy_pdf: bytes, tmp_storage: Path) -> None:
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        storage_dir=tmp_storage, min_retrieval_score=0.05, embedding_provider="fake"
+    )
+    try:
+        async with app.router.lifespan_context(app):
+            app.state.llm = FakeLLM(responder)
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+                files = {"files": ("policy.pdf", policy_pdf, "application/pdf")}
+                [up] = (await c.post("/documents", files=files, headers=H)).json()
+                doc_id = up["document"]["id"]
+                for _ in range(50):
+                    if (await c.get(f"/documents/{doc_id}", headers=H)).json()["status"] == "ready":
+                        break
+                    await asyncio.sleep(0.1)
+
+                r = await c.post(
+                    "/ask/stream", json={"question": "Is cosmetic surgery covered?"}, headers=H
+                )
+                assert r.headers["content-type"].startswith("text/event-stream")
+                events = _parse_sse(r.text)
+                kinds = [k for k, _ in events]
+                assert kinds[0] == "meta" and kinds[1] == "sources" and kinds[-1] == "final"
+                streamed = "".join(d["text"] for k, d in events if k == "token")  # type: ignore[index]
+                final = events[-1][1]
+                assert final["answerable"] is True  # type: ignore[index]
+                assert streamed == final["answer"]  # type: ignore[index]
+                assert final["citations"][0]["page"] == 3  # type: ignore[index]
+
+                pdf = await c.get(f"/documents/{doc_id}/file", headers=H)
+                assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+                assert (
+                    await c.get(f"/documents/{doc_id}/file", headers={"X-User-Id": "x"})
+                ).status_code == 404
+
+                assert (await c.delete(f"/documents/{doc_id}", headers=H)).status_code == 204
+                assert (await c.get(f"/documents/{doc_id}", headers=H)).status_code == 404
+    finally:
+        app.dependency_overrides.clear()
