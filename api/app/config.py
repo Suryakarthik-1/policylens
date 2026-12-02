@@ -25,8 +25,10 @@ class Settings(BaseSettings):
     max_upload_mb: int = 20
 
     # Embeddings
-    embedding_provider: str = "local"  # local | gemini | fake
-    embedding_model: str = "BAAI/bge-base-en-v1.5"
+    # jina (API, default) | local (runs on this machine) | gemini | fake
+    embedding_provider: str = "jina"
+    embedding_model: str = "jina-embeddings-v5-text-small"
+    jina_api_key: str = ""
     embedding_dim: int = 768
     embedding_batch_size: int = 64
     # Texts per minute sent to the embedding API (Gemini free tier: 100).
@@ -49,8 +51,9 @@ class Settings(BaseSettings):
     candidate_k: int = 30  # per retriever, before fusion
     rerank_pool: int = 20  # fused candidates sent to the re-ranker
     rrf_k: int = 60
-    # cross_encoder | cohere | none
-    reranker: str = "cross_encoder"
+    # jina (API, default) | cohere (API) | cross_encoder (local) | none
+    reranker: str = "jina"
+    jina_rerank_model: str = "jina-reranker-v3.5"
     reranker_model: str = "BAAI/bge-reranker-base"
     cohere_api_key: str = ""
     cohere_rerank_model: str = "rerank-v3.5"

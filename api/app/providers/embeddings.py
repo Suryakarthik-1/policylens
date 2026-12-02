@@ -7,6 +7,7 @@ import time
 from collections import deque
 from typing import Any, Protocol
 
+import httpx
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from app.config import Settings
@@ -120,6 +121,77 @@ class GeminiEmbedder:
         return [_normalise(list(e.values or [])) for e in resp.embeddings or []]
 
 
+class JinaEmbedder:
+    """Jina AI embeddings API (default jina-embeddings-v5-text-small, truncated to `dim`).
+
+    Runs nothing locally. Uses Jina's retrieval task adapters: `retrieval.query` for
+    questions, `retrieval.passage` for document chunks.
+    """
+
+    URL = "https://api.jina.ai/v1/embeddings"
+
+    def __init__(self, api_key: str, model: str, dim: int, tokens_per_minute: int = 90000) -> None:
+        self._key = api_key
+        self.model = model
+        self.dim = dim
+        self._tokens = RateLimiter(tokens_per_minute)
+
+    async def embed(self, texts: list[str], *, is_query: bool = False) -> list[list[float]]:
+        out: list[list[float]] = []
+        batch: list[str] = []
+        batch_tokens = 0
+        budget = min(self._tokens.per_minute, 60000)
+        for t in [*texts, None]:
+            cost = 0 if t is None else estimate_tokens(t)
+            if batch and (t is None or batch_tokens + cost > budget or len(batch) >= 128):
+                await self._tokens.acquire(batch_tokens)
+                out.extend(await self._embed(batch, is_query))
+                batch, batch_tokens = [], 0
+            if t is not None:
+                batch.append(t)
+                batch_tokens += cost
+        return out
+
+    @retry(
+        wait=wait_exponential(min=2, max=65),
+        stop=stop_after_attempt(6),
+        retry=retry_if_exception(is_transient),
+        reraise=True,
+    )
+    async def _embed(self, texts: list[str], is_query: bool) -> list[list[float]]:
+        async with httpx.AsyncClient(timeout=60) as client:
+            r = await client.post(
+                self.URL,
+                headers={"Authorization": f"Bearer {self._key}"},
+                json={
+                    "model": self.model,
+                    "task": "retrieval.query" if is_query else "retrieval.passage",
+                    "dimensions": self.dim,
+                    "normalized": True,
+                    "embedding_type": "float",
+                    "truncate": True,
+                    "input": texts,
+                },
+            )
+        if r.status_code >= 400:
+            raise ApiError(r.status_code, r.text[:300])
+        data = sorted(r.json()["data"], key=lambda d: d.get("index", 0))
+        vecs = [_normalise(list(d["embedding"])[: self.dim]) for d in data]
+        if len(vecs) != len(texts) or any(len(v) != self.dim for v in vecs):
+            raise ValueError(
+                f"Jina returned {len(vecs)} vectors of dim {len(vecs[0]) if vecs else 0}"
+            )
+        return vecs
+
+
+class ApiError(Exception):
+    """HTTP error from an embedding/rerank API; `code` drives retry decisions."""
+
+    def __init__(self, code: int, body: str) -> None:
+        super().__init__(f"{code}: {body}")
+        self.code = code
+
+
 class LocalEmbedder:
     """Local open-source embeddings (default BAAI/bge-base-en-v1.5, 768-d); no API key.
 
@@ -194,6 +266,10 @@ def get_embedder(settings: Settings) -> Embedder:
             settings.embedding_rpm,
             settings.embedding_tpm,
         )
+    if settings.embedding_provider == "jina":
+        if not settings.jina_api_key:
+            raise RuntimeError("JINA_API_KEY is required when EMBEDDING_PROVIDER=jina")
+        return JinaEmbedder(settings.jina_api_key, settings.embedding_model, settings.embedding_dim)
     if settings.embedding_provider == "local":
         return LocalEmbedder(settings.embedding_model, settings.embedding_dim)
     if settings.embedding_provider == "fake":

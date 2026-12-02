@@ -9,7 +9,7 @@ Ask plain-English questions about insurance policy PDFs and get answers grounded
 ```bash
 cp .env.example .env
 docker compose up -d db          # or: podman compose up -d db
-cd api && python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev,ml]"
+cd api && python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
 alembic upgrade head && uvicorn app.main:app --reload    # http://localhost:8000/docs
 cd ../web && npm install && npm run dev                 # http://localhost:3000
 ```
@@ -21,7 +21,7 @@ cd ../web && npm install && npm run dev                 # http://localhost:3000
 1. **Parse** with PyMuPDF, keeping page numbers; pages with < 40 chars of text are treated as scanned, OCR'd with Tesseract if installed (`pip install -e ".[ocr]"`) and flagged in `ocr_pages`.
 2. **Clean**: drop headers/footers repeated on ≥ 50% of pages, page-number lines, re-join hyphenated words.
 3. **Chunk by structure**: split on section headings (`SECTION 3`, `4.2 Exclusions`, ALL-CAPS lines), then LangChain's `RecursiveCharacterTextSplitter` (~800 tokens, 120 overlap). Each chunk keeps doc id, page range, section heading, index.
-4. **Embed** locally with the open-source `BAAI/bge-base-en-v1.5` (768-d; fastembed/ONNX where available, else sentence-transformers), so no embedding API key or quota is needed. Embeddings are cached in Postgres by `sha256(model, task, text)`. A Gemini provider remains available via `EMBEDDING_PROVIDER=gemini`.
+4. **Embed** with the Jina AI API (`jina-embeddings-v5-text-small`, 768-d, separate query and passage task adapters), paced under the free tier's tokens-per-minute limit. Embeddings are cached in Postgres by `sha256(model, task, text)`. Alternatives via `EMBEDDING_PROVIDER`: `local` (`BAAI/bge-base-en-v1.5`, no key, runs on your CPU) or `gemini`.
 5. **Store** in pgvector (HNSW, cosine) plus a generated `tsvector` column (GIN) for full-text search.
 
 Poll `GET /documents/{id}` for `status` / `progress`.
@@ -32,7 +32,7 @@ Poll `GET /documents/{id}` for `status` / `progress`.
 2. **Retrieve** (scoped to the user's selected documents), `RETRIEVAL_MODE`:
    - `vector`: pgvector cosine top-k.
    - `hybrid`: top-30 by cosine **+** top-30 by Postgres full-text (`ts_rank_cd`, query terms OR-ed, English stemming), merged with **Reciprocal Rank Fusion** (`1/(60+rank)`), which needs no score calibration between the two.
-   - `hybrid_rerank` (default): the top-20 fused candidates are re-scored by a **cross-encoder** (`BAAI/bge-reranker-base`, local) or **Cohere Rerank** (`RERANKER=cohere`), then top-6 kept.
+   - `hybrid_rerank` (default): the top-20 fused candidates are re-scored by **Jina Rerank** (`jina-reranker-v3.5`, default), Cohere Rerank, or a local `BAAI/bge-reranker-base` cross-encoder, then top-6 kept.
 3. **Refuse early** if the best cosine similarity among the kept chunks is below `MIN_RETRIEVAL_SCORE`, so no LLM call is spent on an unanswerable question.
 4. **Generate** with DeepSeek (`deepseek-flash`, any OpenAI-compatible API works) at temperature 0 in JSON mode, validated by Pydantic (`answer`, `citations[{source, quote}]`, `confidence`, `answerable`); one retry with the validation error if it fails.
 5. **Verify citations**: each quote must appear (exactly or ≥ 90% fuzzy) in the cited chunk, otherwise it's dropped; the page is resolved inside the chunk's page range by searching the PDF.

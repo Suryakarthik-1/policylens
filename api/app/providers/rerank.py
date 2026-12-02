@@ -79,6 +79,36 @@ class CohereReranker:
         return scores
 
 
+class JinaReranker:
+    """Jina AI Rerank API (default jina-reranker-v3.5): nothing runs locally."""
+
+    URL = "https://api.jina.ai/v1/rerank"
+
+    def __init__(self, api_key: str, model: str) -> None:
+        self.name = f"jina:{model}"
+        self._key = api_key
+        self._model = model
+
+    async def score(self, query: str, passages: list[str]) -> list[float]:
+        async with httpx.AsyncClient(timeout=60) as client:
+            r = await client.post(
+                self.URL,
+                headers={"Authorization": f"Bearer {self._key}"},
+                json={
+                    "model": self._model,
+                    "query": query,
+                    "documents": passages,
+                    "top_n": len(passages),
+                    "return_documents": False,
+                },
+            )
+            r.raise_for_status()
+        scores = [0.0] * len(passages)
+        for item in r.json()["results"]:
+            scores[item["index"]] = float(item["relevance_score"])
+        return to_probabilities(scores)
+
+
 class FakeReranker:
     """Word-overlap scorer for tests."""
 
@@ -106,6 +136,10 @@ def get_reranker(settings: Settings) -> Reranker | None:
             if not settings.cohere_api_key:
                 raise RuntimeError("COHERE_API_KEY is required when RERANKER=cohere")
             return CohereReranker(settings.cohere_api_key, settings.cohere_rerank_model)
+        case "jina":
+            if not settings.jina_api_key:
+                raise RuntimeError("JINA_API_KEY is required when RERANKER=jina")
+            return JinaReranker(settings.jina_api_key, settings.jina_rerank_model)
         case "fake":
             return FakeReranker()
     raise ValueError(f"Unknown RERANKER: {settings.reranker}")
