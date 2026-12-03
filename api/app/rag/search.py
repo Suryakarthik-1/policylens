@@ -1,8 +1,10 @@
 """Retrieval orchestration for the three modes we evaluate."""
 
+import logging
 import uuid
 from dataclasses import replace
 
+import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
@@ -10,6 +12,8 @@ from app.ingest.embed import embed_with_cache
 from app.providers.embeddings import Embedder
 from app.providers.rerank import Reranker
 from app.rag.retrieve import Retrieved, rrf_fuse, text_search, vector_search
+
+log = logging.getLogger(__name__)
 
 
 async def retrieve(
@@ -46,7 +50,11 @@ async def retrieve(
         return fused[:k]
 
     pool = fused[: settings.rerank_pool]
-    scores = await reranker.score(query, [r.text for r in pool])
+    try:
+        scores = await reranker.score(query, [r.text for r in pool])
+    except httpx.HTTPError as e:  # rate limit or outage: a hybrid ranking beats an error page
+        log.warning("re-ranker failed (%s); using the hybrid ranking", e)
+        return fused[:k]
     ranked = [replace(r, rerank_score=s, score=s) for r, s in zip(pool, scores, strict=True)]
     return sorted(ranked, key=lambda r: r.score, reverse=True)[:k]
 

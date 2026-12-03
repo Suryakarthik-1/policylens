@@ -20,6 +20,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pymupdf
 from sqlalchemy import select
 
@@ -27,9 +28,9 @@ from app.config import Settings, get_settings
 from app.db import SessionLocal
 from app.ingest.pipeline import ingest_document
 from app.models import DocStatus, Document
-from app.providers.embeddings import get_embedder
+from app.providers.embeddings import RateLimiter, estimate_tokens, get_embedder
 from app.providers.llm import get_llm
-from app.providers.rerank import get_reranker
+from app.providers.rerank import Reranker, get_reranker
 from app.rag.answer import answer_question
 from app.rag.citations import quote_in_text
 from app.rag.retrieve import Retrieved
@@ -117,6 +118,32 @@ def mean(xs: list[float]) -> float:
     return statistics.fmean(xs) if xs else 0.0
 
 
+class PacedReranker:
+    """Paces a re-ranking API under its token quota; latency excludes `waited`."""
+
+    def __init__(self, inner: Reranker, tokens_per_minute: int = 80000) -> None:
+        self.name, self._inner = inner.name, inner
+        self._tokens = RateLimiter(tokens_per_minute)
+        self.waited = 0.0
+
+    async def score(self, query: str, passages: list[str]) -> list[float]:
+        start = time.perf_counter()
+        cost = sum(estimate_tokens(query) + estimate_tokens(p) for p in passages)
+        for attempt in range(6):
+            await self._tokens.acquire(cost)
+            sent = time.perf_counter()
+            try:
+                scores = await self._inner.score(query, passages)
+            except httpx.HTTPStatusError as e:
+                if e.response.status_code != 429 or attempt == 5:
+                    raise
+                await asyncio.sleep(30)
+            else:
+                self.waited += sent - start
+                return scores
+        raise AssertionError("unreachable")
+
+
 async def run(args: argparse.Namespace) -> dict[str, Any]:
     overrides: dict[str, Any] = {"chunk_tokens": args.chunk_tokens, "retrieval_mode": args.mode}
     if args.chunk_overlap is not None:
@@ -134,12 +161,15 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     reranker = get_reranker(settings) if args.mode == "hybrid_rerank" else None
     if args.mode == "hybrid_rerank" and reranker is None:
         sys.exit("hybrid_rerank requested but no re-ranker is available")
+    if reranker and settings.reranker in ("jina", "cohere"):
+        reranker = PacedReranker(reranker)
     prices = json.loads((ROOT / "prices.json").read_text()).get(settings.llm_model)
 
     records: list[dict[str, Any]] = []
     for q in golden:
         rec: dict[str, Any] = {"id": q["id"], "type": q["type"], "question": q["question"]}
         async with SessionLocal() as s:
+            waited = getattr(reranker, "waited", 0.0)
             t0 = time.perf_counter()
             if args.retrieval_only:
                 chunks = await retrieve(
@@ -173,7 +203,10 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                     input_tokens=res.input_tokens,
                     output_tokens=res.output_tokens,
                 )
-            rec["latency_s"] = time.perf_counter() - t0
+            waited = getattr(reranker, "waited", 0.0) - waited
+            rec["latency_s"] = time.perf_counter() - t0 - waited
+        if reranker and any(c.rerank_score is None for c in chunks):
+            sys.exit(f"{q['id']}: re-ranker failed, refusing to report hybrid as hybrid_rerank")
         rec["best_vector_score"] = max((c.vector_score or 0.0 for c in chunks), default=0.0)
         rec["retrieved"] = [
             {
@@ -228,6 +261,15 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     return summarise(records, settings, args, prices)
 
 
+def reranker_name(settings: Settings) -> str:
+    models = {
+        "jina": settings.jina_rerank_model,
+        "cohere": settings.cohere_rerank_model,
+        "cross_encoder": settings.reranker_model,
+    }
+    return models.get(settings.reranker, settings.reranker)
+
+
 def summarise(
     records: list[dict[str, Any]],
     settings: Settings,
@@ -245,7 +287,7 @@ def summarise(
             "top_k": k,
             "llm": None if args.retrieval_only else settings.llm_model,
             "embedding": settings.embedding_model,
-            "reranker": settings.reranker_model if args.mode == "hybrid_rerank" else None,
+            "reranker": reranker_name(settings) if args.mode == "hybrid_rerank" else None,
             "min_retrieval_score": settings.min_retrieval_score,
             "n_questions": len(records),
             "n_answerable": len(ans),

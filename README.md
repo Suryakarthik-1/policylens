@@ -42,7 +42,7 @@ Document text is fenced in `<sources>` tags, escaped so a document can't close t
 
 ### Re-ranker on free-tier hosting
 
-The local cross-encoder needs PyTorch (~1 GB image, ~1 GB RAM), more than most free tiers allow. It's an optional extra (`pip install -e ".[rerank]"`). Without it the API logs a warning and serves `hybrid`. In production either set `RERANKER=cohere` with a `COHERE_API_KEY` (no local model) or `RERANKER=none`. The eval ablations quantify what each choice costs.
+The local cross-encoder needs PyTorch (~1 GB image, ~1 GB RAM), more than most free tiers allow. It's an optional extra (`pip install -e ".[rerank]"`). Without it the API logs a warning and serves `hybrid`. The default, `RERANKER=jina`, runs no local model; `cohere` and `none` also work. If a re-ranking API is rate-limited or down, the question is answered from the hybrid ranking. The eval ablations quantify what each choice costs.
 
 ## Web app
 
@@ -76,42 +76,46 @@ License: MIT
 ## Evaluation results
 
 <!-- EVAL:START -->
-Golden set: **52 questions** (42 answerable incl. cross-document comparisons, 10 unanswerable) over 4 public policy wordings (104 pages). Embeddings `BAAI/bge-base-en-v1.5`, generator `deepseek-flash`, top-k 6. Judge: same LLM, temperature 0, fixed rubric.
+Golden set: **52 questions** (42 answerable incl. cross-document comparisons, 10 unanswerable) over 4 public policy wordings (104 pages). Embeddings `jina-embeddings-v5-text-small`, top-k 6.
 
 **Retrieval mode** (800-token chunks)
 
 | Mode | Hit@6 | Recall@6 | MRR | Multi-doc recall | Correctness | Faithfulness | Citation acc. | Refusal acc. | False refusals | p50 / p95 latency | $/query |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Vector only | 66.7% | 63.1% | 0.302 | 37.5% | 59.5% | 100.0% | 100.0% | 90.0% | 38.1% | 2.6 s / 5.7 s | $0.0018 |
-| Hybrid (vector + full-text, RRF) | 61.9% | 60.7% | 0.343 | 62.5% | — | — | — | — | — | 0.0 s / 0.0 s (retrieval only) | — |
-| Hybrid + cross-encoder re-rank | 78.6% | 76.2% | 0.421 | 50.0% | — | — | — | — | — | 12.0 s / 16.6 s (retrieval only) | — |
+| Vector only | 88.1% | 85.7% | 0.429 | 50.0% | — | — | — | — | — | 0.7 s / 0.8 s (retrieval only) | — |
+| Hybrid (vector + full-text, RRF) | 78.6% | 77.4% | 0.489 | 87.5% | — | — | — | — | — | 0.0 s / 0.0 s (retrieval only) | — |
+| Hybrid + re-rank | 88.1% | 88.1% | 0.521 | 75.0% | — | — | — | — | — | 1.3 s / 1.5 s (retrieval only) | — |
 
 **Chunk size** (hybrid + re-rank, 120-token overlap, retrieval only)
 
 | Chunk tokens | Hit@6 | Recall@6 | MRR | Multi-doc recall |
 |---|---|---|---|---|
-| 500 | 73.8% | 72.6% | 0.451 | 62.5% |
-| 800 | 78.6% | 76.2% | 0.421 | 50.0% |
-| 1200 | 76.2% | 73.8% | 0.399 | 50.0% |
+| 500 | 88.1% | 86.9% | 0.543 | 87.5% |
+| 800 | 88.1% | 88.1% | 0.521 | 75.0% |
+| 1200 | 90.5% | 89.3% | 0.527 | 87.5% |
 
 **Embedding model** (retrieval only, 800-token chunks)
 
-| Embedding | Mode | Hit@6 | Recall@6 | MRR |
-|---|---|---|---|---|
-| gemini-embedding-001 (API) | Vector only | 88.1% | 84.5% | 0.507 |
-| gemini-embedding-001 (API) | Hybrid (vector + full-text, RRF) | 83.3% | 82.1% | 0.429 |
-| gemini-embedding-001 (API) | Hybrid + cross-encoder re-rank | 90.5% | 88.1% | 0.464 |
-| bge-base-en-v1.5 (local) | Vector only | 66.7% | 63.1% | 0.302 |
-| bge-base-en-v1.5 (local) | Hybrid (vector + full-text, RRF) | 61.9% | 60.7% | 0.343 |
-| bge-base-en-v1.5 (local) | Hybrid + cross-encoder re-rank | 78.6% | 76.2% | 0.421 |
+| Embedding | Mode | Re-ranker | Hit@6 | Recall@6 | MRR |
+|---|---|---|---|---|---|
+| `jina-embeddings-v5-text-small` | Vector only | — | 88.1% | 85.7% | 0.429 |
+| `jina-embeddings-v5-text-small` | Hybrid (vector + full-text, RRF) | — | 78.6% | 77.4% | 0.489 |
+| `jina-embeddings-v5-text-small` | Hybrid + re-rank | jina-reranker-v3.5 | 88.1% | 88.1% | 0.521 |
+| `BAAI/bge-base-en-v1.5` | Vector only | — | 66.7% | 63.1% | 0.302 |
+| `BAAI/bge-base-en-v1.5` | Hybrid (vector + full-text, RRF) | — | 61.9% | 60.7% | 0.343 |
+| `BAAI/bge-base-en-v1.5` | Hybrid + re-rank | BAAI/bge-reranker-base | 78.6% | 76.2% | 0.421 |
+| `gemini-embedding-001` | Vector only | — | 88.1% | 84.5% | 0.507 |
+| `gemini-embedding-001` | Hybrid (vector + full-text, RRF) | — | 83.3% | 82.1% | 0.429 |
+| `gemini-embedding-001` | Hybrid + re-rank | BAAI/bge-reranker-base | 90.5% | 88.1% | 0.464 |
 <!-- EVAL:END -->
 
 ### What the numbers say
 
-- **Embeddings matter most.** Switching from Gemini's API embeddings to the free local `bge-base-en-v1.5` costs about 12 to 21 points of Hit@6. Local wins on cost, privacy and quotas (Gemini's free tier caps embeddings at 1,000 per day); the API wins on quality. With Gemini embeddings the full pipeline reached **90.5% Hit@6, 82.1% answer correctness and 98.8% faithfulness** (`eval/results/gemini-embedding-001/`).
-- **Re-ranking is the biggest single lever** with either model (local: 66.7% to 78.6% Hit@6), but the CPU cross-encoder adds about 10 s per query.
-- **Hybrid search alone doesn't beat vector search on Hit@6**, because keyword search over-rewards boilerplate repeated across policies. It does help cross-document comparison questions.
-- **Citations and refusals hold up:** every surviving citation's quote is on the cited page (100%), and 9 to 10 of the 10 unanswerable questions are refused. The main failure mode is over-refusal when retrieval misses the relevant clause.
-- Generation metrics for hybrid modes with local embeddings are pending a re-run (the run stopped when the DeepSeek account ran out of credit).
+- **Embeddings matter most.** With vector search alone, Jina's and Gemini's API embeddings both reach 88.1% Hit@6, against 66.7% for the local `bge-base-en-v1.5`.
+- **Re-ranking improves ordering more than coverage.** With Jina, hybrid + re-rank ties vector search on Hit@6 (88.1%) but ranks the right page higher (MRR 0.521 vs 0.429) and finds more of the pages that cross-document comparisons need (75.0% vs 50.0%, on only 4 questions).
+- **Hybrid search without re-ranking lowers Hit@6** (78.6%), because keyword search over-rewards boilerplate repeated across policies. It is the fallback when the re-ranker is rate-limited.
+- **Chunk size barely matters** between 500 and 1,200 tokens: the 2.4-point gap in Hit@6 is one question out of 42.
+- **Similarity alone can't detect unanswerable questions.** With Jina, some score higher (up to 0.71) than answerable ones (from 0.53), so the 0.45 threshold only catches off-topic questions and refusals depend on the LLM and the citation check.
+- **Answer quality with Jina embeddings is not measured yet** (the "—" columns; the DeepSeek account is out of credit). The earlier run with Gemini embeddings and a local re-ranker reached 82.1% correctness and 98.8% faithfulness (`eval/results/gemini-embedding-001/`).
 
-**Caveats:** one golden set of 52 questions written by the author over 4 documents; the judge is the same model as the generator (self-preference bias likely inflates faithfulness); latency was measured on a laptop CPU against public APIs. Reproduce with `eval/download.sh && eval/ablate.sh && python -m eval.report --write`.
+**Caveats:** one golden set of 52 questions written by the author over 4 documents; the judge is the same model as the generator (self-preference bias likely inflates faithfulness); latency was measured from a laptop against public APIs, and the hybrid and re-rank rows exclude the question's embedding call (about 0.7 s) because it was cached by the vector run. Reproduce with `eval/download.sh && eval/ablate.sh && python -m eval.report --write`.
