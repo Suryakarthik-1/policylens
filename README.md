@@ -14,6 +14,13 @@ alembic upgrade head && uvicorn app.main:app --reload    # http://localhost:8000
 cd ../web && npm install && npm run dev                 # http://localhost:3000
 ```
 
+For local answer generation through a ChatGPT login, install Codex CLI, run
+`codex login`, and set `LLM_PROVIDER=codex` and `LLM_MODEL=codex-cli` in
+`api/.env`. Start the API directly on the host so it can use that login.
+Keep this mode on localhost, since the local API uses a shared demo identity.
+Jina still handles embeddings and reranking. The chat displays the full answer
+after the CLI finishes and PolicyLens checks the citations.
+
 ## Ingestion pipeline
 
 `POST /documents` (multipart, PDFs ≤ 20 MB) → stored, SHA-256 de-duplicated per user → background job:

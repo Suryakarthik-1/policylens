@@ -1,8 +1,11 @@
-"""LLM providers behind one small interface (Gemini by default, fake for tests)."""
+"""LLM providers behind one small interface."""
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Protocol
 
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
@@ -194,6 +197,74 @@ async def _openai_stream(
     yield LLMResult("".join(parts), tin, tout)
 
 
+class CodexCliLLM:
+    """Generate through the host's ChatGPT login via Codex CLI."""
+
+    model = "codex-cli"
+
+    async def complete(
+        self, system: str, prompt: str, *, json_schema: dict[str, object] | None = None
+    ) -> LLMResult:
+        instructions = _with_schema(system, json_schema)
+        with TemporaryDirectory(prefix="policylens-") as directory:
+            result_path = Path(directory) / "answer.txt"
+            try:
+                process = await asyncio.create_subprocess_exec(
+                    "codex",
+                    "exec",
+                    "--ignore-user-config",
+                    "--ephemeral",
+                    "--skip-git-repo-check",
+                    "--sandbox",
+                    "read-only",
+                    "--disable",
+                    "shell_tool",
+                    "--disable",
+                    "unified_exec",
+                    "-c",
+                    'approval_policy="never"',
+                    "-c",
+                    'web_search="disabled"',
+                    "-c",
+                    "project_doc_max_bytes=0",
+                    "-o",
+                    str(result_path),
+                    "-",
+                    cwd=directory,
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.DEVNULL,
+                    stderr=asyncio.subprocess.DEVNULL,
+                )
+            except OSError as exc:
+                raise LLMUnavailableError("Could not start Codex CLI") from exc
+            try:
+                await asyncio.wait_for(
+                    process.communicate(f"{instructions}\n\n{prompt}".encode()), timeout=90
+                )
+            except (TimeoutError, asyncio.CancelledError) as exc:
+                if process.returncode is None:
+                    try:
+                        process.kill()
+                    except ProcessLookupError:
+                        pass
+                    await process.wait()
+                if isinstance(exc, asyncio.CancelledError):
+                    raise
+                raise LLMUnavailableError("Codex CLI timed out") from exc
+            if process.returncode != 0 or not result_path.is_file():
+                raise LLMUnavailableError("Codex CLI returned no answer")
+            answer = result_path.read_text(encoding="utf-8").strip()
+            if not answer:
+                raise LLMUnavailableError("Codex CLI returned an empty answer")
+            return LLMResult(answer)
+
+    async def stream(
+        self, system: str, prompt: str, *, json_schema: dict[str, object] | None = None
+    ) -> AsyncIterator[str | LLMResult]:
+        # The CLI returns a complete reply. Let the caller validate it before display.
+        yield await self.complete(system, prompt, json_schema=json_schema)
+
+
 class FakeLLM:
     """Scriptable LLM for tests: `responder(system, prompt, is_json) -> text`."""
 
@@ -219,6 +290,8 @@ class FakeLLM:
 
 def get_llm(settings: Settings) -> LLM:
     """Build the LLM chosen by LLM_PROVIDER."""
+    if settings.llm_provider == "codex":
+        return CodexCliLLM()
     if settings.llm_provider == "gemini":
         if not settings.gemini_api_key:
             raise RuntimeError("GEMINI_API_KEY is required when LLM_PROVIDER=gemini")

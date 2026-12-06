@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""  # only for the optional gemini providers
 
     # Generation
-    llm_provider: str = "openai"  # openai (any OpenAI-compatible API) | gemini | fake
+    llm_provider: str = "openai"  # openai | codex | gemini | fake
     # OpenAI-compatible endpoint (OpenAI, DeepSeek, Groq, local vLLM/Ollama...)
     openai_api_key: str = ""
     openai_base_url: str | None = "https://api.deepseek.com"
