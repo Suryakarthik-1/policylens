@@ -6,12 +6,30 @@ Ask plain-English questions about insurance policy PDFs and get answers grounded
 
 ## Local setup
 
+Use Python 3.11 and Node 22 to match CI. From the repo root, start PostgreSQL and configure the API. Do not overwrite an existing `api/.env`.
+
 ```bash
-cp .env.example .env
+cp -n .env.example api/.env
 docker compose up -d db          # or: podman compose up -d db
-cd api && python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
-alembic upgrade head && uvicorn app.main:app --reload    # http://localhost:8000/docs
-cd ../web && npm install && npm run dev                 # http://localhost:3000
+```
+
+In `api/.env`, check that `DATABASE_URL` matches the Compose database, set `JINA_API_KEY`, and choose a generator. The default is DeepSeek via `OPENAI_API_KEY`; Codex is an alternative below. Then start the API:
+
+```bash
+cd api
+python -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+alembic upgrade head
+uvicorn app.main:app --reload    # http://localhost:8000/docs
+```
+
+In a second terminal, from the repo root:
+
+```bash
+cd web
+npm ci
+npm run dev                     # http://localhost:3000
 ```
 
 For local answer generation through a ChatGPT login, install Codex CLI, run
@@ -20,6 +38,16 @@ For local answer generation through a ChatGPT login, install Codex CLI, run
 Keep this mode on localhost, since the local API uses a shared demo identity.
 Jina still handles embeddings and reranking. The chat displays the full answer
 after the CLI finishes and PolicyLens checks the citations.
+
+If uploads become ready but chat reports that the model is busy, check the generator separately from Jina. For Codex, run `codex login status` and try `codex exec 'Reply with OK'` from the checkout; a valid login can still hit a usage limit. For DeepSeek, a `402 Insufficient Balance` means the account needs credits or you need a different generator.
+
+To verify the backend without using provider credits, run the suite from `api/` with an activated environment and migrated PostgreSQL:
+
+```bash
+EMBEDDING_PROVIDER=fake LLM_PROVIDER=fake RERANKER=fake pytest -q -rs
+```
+
+If PostgreSQL is unavailable, the database tests skip, so a green run alone does not verify ingestion and retrieval. `npm run e2e` in `web/` exercises the browser workflow against a mocked API, not against live providers.
 
 ## Ingestion pipeline
 
