@@ -1,0 +1,8 @@
+**
+!api
+!api/app
+!api/app/policy_reader.py
+!api/app/rag
+!api/app/rag/citations.py
+!infra
+!infra/Dockerfile.policy-reader
