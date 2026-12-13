@@ -101,13 +101,16 @@ test("upload a policy, ask a question, open the cited page", async ({
 
   await page.goto("/");
   await expect(page.getByText("No documents yet")).toBeVisible();
+  await capture("empty-shelf");
 
   await page
     .getByTestId("file-input")
     .setInputFiles(path.join(__dirname, "fixtures/sample.pdf"));
   await expect(page.getByText("sample.pdf")).toBeVisible();
+  await capture("policy-uploaded");
 
   await page.getByLabel("Your question").fill("What is the room rent limit?");
+  await capture("question-entered");
   await page.getByRole("button", { name: "Ask" }).click();
   await expect(
     page.getByText("Room rent is covered up to 2%").first(),

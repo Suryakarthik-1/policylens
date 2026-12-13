@@ -2,6 +2,10 @@
 
 Ask plain-English questions about insurance policy PDFs and get answers grounded **only** in your documents, with page-level citations, and a refusal when the answer isn't there.
 
+![PolicyLens demo: upload a sample policy, ask about room rent, and open the highlighted quote in the original PDF](docs/images/policylens-demo.gif)
+
+*Recorded in Chromium with a sample policy PDF and mocked API responses.*
+
 > 🚧 Work in progress. Done: scaffold, CI, ingestion (M2), `/ask` with citations + refusal (M3), hybrid retrieval + re-ranking (M4), evaluation harness + results (M5), Next.js UI with streaming answers and a citation PDF viewer (M6).
 
 ## Demo: from question to source
