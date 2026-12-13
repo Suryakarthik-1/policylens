@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="588" viewBox="0 0 1056 588" role="img" aria-labelledby="title desc">
+<title id="title">From policy PDF to cited answer</title><desc id="desc">Two paths meet at retrieval. The API checks quoted evidence before finalizing the reply.</desc>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#17233b" stroke-width="1"/></pattern><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="1056" height="588" rx="12" fill="#020617" stroke="none"/>
+<rect x="0" y="0" width="1056" height="588" rx="12" fill="url(#grid)" stroke="none"/>
+<text x="32" y="42" fill="#67e8f9" font-family="monospace" font-size="15" font-weight="700">POLICYLENS   /   02 · EVIDENCE FLOW</text>
+<text x="32" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="36" font-weight="750">From policy PDF to cited answer</text>
+<text x="32" y="120" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="19" font-weight="400">Two paths meet at retrieval. The API checks quoted evidence before finalizing the reply.</text>
+<path d="M332 223H371" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M680 223H715" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M332 394H371" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M680 394H715" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M873 292V311H526V326" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="154" width="300" height="138" rx="12" fill="#0f172a" stroke="#67e8f9"/>
+<text x="48" y="181" fill="#67e8f9" font-family="monospace" font-size="14" font-weight="700">INDEX  /  INPUT</text>
+<text x="48" y="214" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Upload policy PDF</text>
+<text x="48" y="245" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">PyMuPDF extracts text</text>
+<text x="48" y="269" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">and keeps page numbers.</text>
+<rect x="378" y="154" width="302" height="138" rx="12" fill="#0f172a" stroke="#6ee7b7"/>
+<text x="394" y="181" fill="#6ee7b7" font-family="monospace" font-size="14" font-weight="700">INDEX  /  PREPARE</text>
+<text x="394" y="214" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Chunk and embed</text>
+<text x="394" y="245" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Split around headings;</text>
+<text x="394" y="269" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Jina embeds each passage.</text>
+<rect x="722" y="154" width="302" height="138" rx="12" fill="#0f172a" stroke="#c4b5fd"/>
+<text x="738" y="181" fill="#c4b5fd" font-family="monospace" font-size="14" font-weight="700">INDEX  /  STORE</text>
+<text x="738" y="214" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Postgres + pgvector</text>
+<text x="738" y="245" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Store passage vectors, full-text</text>
+<text x="738" y="269" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">index and page ranges.</text>
+<rect x="32" y="331" width="300" height="138" rx="12" fill="#0f172a" stroke="#67e8f9"/>
+<text x="48" y="358" fill="#67e8f9" font-family="monospace" font-size="14" font-weight="700">ASK  /  INPUT</text>
+<text x="48" y="391" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Ask a question</text>
+<text x="48" y="422" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Search only the selected</text>
+<text x="48" y="446" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">ready documents.</text>
+<rect x="378" y="331" width="302" height="138" rx="12" fill="#0f172a" stroke="#6ee7b7"/>
+<text x="394" y="358" fill="#6ee7b7" font-family="monospace" font-size="14" font-weight="700">ASK  /  RETRIEVE</text>
+<text x="394" y="391" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Hybrid search + rerank</text>
+<text x="394" y="422" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Fuse vector and keyword ranks;</text>
+<text x="394" y="446" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">rerank and keep top passages.</text>
+<rect x="722" y="331" width="302" height="138" rx="12" fill="#0f172a" stroke="#6ee7b7"/>
+<text x="738" y="358" fill="#6ee7b7" font-family="monospace" font-size="14" font-weight="700">ASK  /  ANSWER</text>
+<text x="738" y="391" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Generate + cite</text>
+<text x="738" y="422" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">The LLM drafts an answer</text>
+<text x="738" y="446" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">from retrieved passages.</text>
+<path d="M873 469V491" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="498" width="992" height="58" rx="12" fill="#0f172a" stroke="#fda4af"/>
+<text x="48" y="534" fill="#fda4af" font-family="monospace" font-size="15" font-weight="700">API CHECK</text>
+<text x="165" y="534" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="18" font-weight="400">Match quotes to the source; link to the PDF page or refuse when evidence is insufficient.</text>
+</svg>

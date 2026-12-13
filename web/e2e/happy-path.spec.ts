@@ -88,6 +88,17 @@ test("upload a policy, ask a question, open the cited page", async ({
     return route.fulfill({ status: 404, headers: cors });
   });
 
+  const screenshotDir = process.env.POLICYLENS_SCREENSHOT_DIR;
+  if (screenshotDir) await page.setViewportSize({ width: 1440, height: 480 });
+  const capture = async (name: string) => {
+    if (screenshotDir) {
+      await page.screenshot({
+        path: path.join(screenshotDir, `${name}.png`),
+        animations: "disabled",
+      });
+    }
+  };
+
   await page.goto("/");
   await expect(page.getByText("No documents yet")).toBeVisible();
 
@@ -101,6 +112,9 @@ test("upload a policy, ask a question, open the cited page", async ({
   await expect(
     page.getByText("Room rent is covered up to 2%").first(),
   ).toBeVisible();
+  await page.getByText("Show the 1 passages searched").click();
+  await expect(page.getByText("re-rank 0.910")).toBeVisible();
+  await capture("cited-answer");
 
   await page.getByRole("button", { name: "Open sample.pdf at page 1" }).click();
   const viewer = page.getByRole("region", { name: "Cited page" });
@@ -108,9 +122,7 @@ test("upload a policy, ask a question, open the cited page", async ({
   await expect(viewer.locator("mark.quote").first()).toBeVisible({
     timeout: 15_000,
   });
-
-  await page.getByText("Show the 1 passages searched").click();
-  await expect(page.getByText("re-rank 0.910")).toBeVisible();
+  await capture("pdf-quote");
 });
 
 const cors = {

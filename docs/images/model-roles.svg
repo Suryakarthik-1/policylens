@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="398" viewBox="0 0 1056 398" role="img" aria-labelledby="title desc">
+<title id="title">Three models, three different jobs</title><desc id="desc">The embedding model finds candidates, the reranker orders them, and the LLM writes the answer.</desc>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#17233b" stroke-width="1"/></pattern><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="1056" height="398" rx="12" fill="#020617" stroke="none"/>
+<rect x="0" y="0" width="1056" height="398" rx="12" fill="url(#grid)" stroke="none"/>
+<text x="32" y="42" fill="#67e8f9" font-family="monospace" font-size="15" font-weight="700">POLICYLENS   /   01 · MODEL ROLES</text>
+<text x="32" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="36" font-weight="750">Three models, three different jobs</text>
+<text x="32" y="120" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="19" font-weight="400">The embedding model finds candidates, the reranker orders them, and the LLM writes the answer.</text>
+<path d="M340 230H367" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M687 230H714" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="151" width="308" height="179" rx="12" fill="#0f172a" stroke="#fcd34d"/>
+<text x="48" y="178" fill="#fcd34d" font-family="monospace" font-size="14" font-weight="700">01  /  ENCODE</text>
+<text x="48" y="211" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Jina embeddings</text>
+<text x="48" y="242" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">jina-embeddings-v5-text-small</text>
+<text x="48" y="266" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Turns questions and passages</text>
+<text x="48" y="290" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">into 768-dimensional vectors.</text>
+<rect x="374" y="151" width="313" height="179" rx="12" fill="#0f172a" stroke="#fcd34d"/>
+<text x="390" y="178" fill="#fcd34d" font-family="monospace" font-size="14" font-weight="700">02  /  RANK</text>
+<text x="390" y="211" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">Jina Rerank</text>
+<text x="390" y="242" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">jina-reranker-v3.5</text>
+<text x="390" y="266" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Scores the fused search results</text>
+<text x="390" y="290" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">against the question.</text>
+<rect x="722" y="151" width="302" height="179" rx="12" fill="#0f172a" stroke="#fcd34d"/>
+<text x="738" y="178" fill="#fcd34d" font-family="monospace" font-size="14" font-weight="700">03  /  GENERATE</text>
+<text x="738" y="211" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="23" font-weight="700">DeepSeek or Codex</text>
+<text x="738" y="242" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">deepseek-flash by default</text>
+<text x="738" y="266" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Optional: Codex CLI via ChatGPT</text>
+<text x="738" y="290" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="17" font-weight="400">Returns an answer and quotes.</text>
+<text x="32" y="369" fill="#67e8f9" font-family="system-ui, sans-serif" font-size="18" font-weight="600">Changing the generator does not change the Jina embedding or reranking stages.</text>
+</svg>

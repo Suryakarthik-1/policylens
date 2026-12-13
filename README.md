@@ -4,6 +4,24 @@ Ask plain-English questions about insurance policy PDFs and get answers grounded
 
 > 🚧 Work in progress. Done: scaffold, CI, ingestion (M2), `/ask` with citations + refusal (M3), hybrid retrieval + re-ranking (M4), evaluation harness + results (M5), Next.js UI with streaming answers and a citation PDF viewer (M6).
 
+## Demo: from question to source
+
+These screenshots show the actual PolicyLens UI in Chromium with the sample insurance PDF. The browser test uses fixture responses, not a live model.
+
+**1. Ask a question and see the cited answer and retrieved passage.**
+
+![PolicyLens answers a room-rent question and shows the retrieved passage and rerank score](docs/images/cited-answer.png)
+
+**2. Open the citation to see the highlighted quote on the original PDF page.**
+
+![The PDF viewer opens page 1 and highlights the sentence supporting the answer](docs/images/pdf-quote.png)
+
+## How the models work together
+
+![Jina embeddings encode passages, Jina Rerank orders results, and DeepSeek or Codex generates a cited answer](docs/images/model-roles.svg)
+
+![A PDF is parsed and indexed in PostgreSQL; a question triggers hybrid search, reranking, generation and citation checks](docs/images/evidence-flow.svg)
+
 ## Local setup
 
 Use Python 3.11 and Node 22 to match CI. From the repo root, start PostgreSQL and configure the API. Do not overwrite an existing `api/.env`.
